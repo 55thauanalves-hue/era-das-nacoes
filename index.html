@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Era das Nações</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#101722;--panel:#182333;--panel2:#202e40;--line:#34465c;--text:#edf3fa;--muted:#a8b7c9;--gold:#e5b85c;--green:#55c58a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{padding:14px 16px;background:#0b111a;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:20px;margin:0;letter-spacing:.3px}header small{color:var(--muted)}
+button,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit}
+button.primary{background:#8c6424;border-color:#bd8c3d;color:white;font-weight:700}
+main{display:grid;grid-template-columns: minmax(0,1.6fr) minmax(290px,1fr);gap:12px;padding:12px;max-width:1400px;margin:auto}
+#map{height:calc(100vh - 105px);min-height:480px;border:1px solid var(--line);border-radius:12px;background:#0d1724}
+aside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--gold)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--panel2);padding:9px;border-radius:8px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:17px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{padding:8px 10px;font-size:13px}
+#details{line-height:1.5;color:var(--muted)}#details b{color:var(--text)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions button{font-size:13px}
+.log{max-height:150px;overflow:auto;color:var(--muted);font-size:13px;line-height:1.5}
+footer{padding:0 14px 14px;color:var(--muted);font-size:12px}
+@media(max-width:800px){main{display:flex;flex-direction:column;padding:8px}#map{height:48vh;min-height:300px}header{align-items:flex-start}h1{font-size:18px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div><h1>🌍 ERA DAS NAÇÕES</h1><small>Simulador geopolítico — protótipo inicial</small></div><div><select id="scenario" aria-label="Cenário histórico"><option value="2026">2026 — Mundo contemporâneo</option><option value="1991">1991 — Fim da Guerra Fria</option><option value="1945">1945 — Pós-guerra</option><option value="1939">1939 — Crise mundial</option><option value="1914">1914 — Início do século XX</option><option value="1815">1815 — Congresso de Viena</option><option value="1800">1800 — Era napoleônica</option></select></div></header>
+<main>
+<section><div id="map" aria-label="Mapa mundial interativo"></div></section>
+<aside>
+<div class="card"><h2>Seu país</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="country"><option>Brasil</option><option>Estados Unidos</option><option>Reino Unido</option><option>França</option><option>Alemanha</option><option>China</option><option>Índia</option><option>Japão</option><option>Rússia</option></select><button class="primary" id="start">Assumir governo</button></div><p id="status" style="color:var(--muted);margin-bottom:0">Selecione um país e um cenário para começar.</p></div>
+<div class="card"><h2>Indicadores nacionais</h2><div class="stats">
+<div class="stat"><span>Tesouro</span><b id="treasury">R$ 100 bi</b></div><div class="stat"><span>PIB estimado</span><b id="gdp">R$ 2,2 tri</b></div>
+<div class="stat"><span>População</span><b id="population">215 mi</b></div><div class="stat"><span>Estabilidade</span><b id="stability">72%</b></div>
+<div class="stat"><span>Inflação</span><b id="inflation">4,5%</b></div><div class="stat"><span>Tecnologia</span><b id="technology">35/100</b></div>
+</div></div>
+<div class="card"><h2>Centro de decisões</h2><div class="tabs"><button data-tab="gov">Governo</button><button data-tab="eco">Economia</button><button data-tab="soc">Sociedade</button><button data-tab="dip">Diplomacia</button><button data-tab="def">Defesa</button></div><p id="details">Escolha uma área para ver as decisões disponíveis.</p><div class="actions" id="actions"></div></div>
+<div class="card"><h2>Calendário</h2><p style="margin:0 0 10px">Data atual: <b id="date">1 de janeiro de 2026</b></p><div class="actions"><button class="primary" id="month">Avançar um mês</button><button id="auto">Avanço automático: desligado</button></div></div>
+<div class="card"><h2>Registro de acontecimentos</h2><div class="log" id="log">A campanha ainda não começou.</div></div>
+</aside>
+</main>
+<footer>Protótipo demonstrativo. Indicadores e efeitos das decisões são simplificados e fictícios; cenários históricos ainda não possuem fronteiras ou estatísticas históricas completas. Requer internet para carregar o mapa.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map').setView([-14,-52],3);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
+let selected='Brasil',year=2026,month=1,treasury=100,stability=72,technology=35,auto=null;
+const names={BRA:'Brasil',USA:'Estados Unidos',CAN:'Canadá',MEX:'México',ARG:'Argentina',GBR:'Reino Unido',FRA:'França',DEU:'Alemanha',RUS:'Rússia',CHN:'China',IND:'Índia',JPN:'Japão',AUS:'Austrália',ZAF:'África do Sul',EGY:'Egito',TUR:'Turquia',ITA:'Itália',ESP:'Espanha'};
+function log(t){let el=document.getElementById('log');el.innerHTML='• '+t+'<br>'+el.innerHTML}
+function refresh(){document.getElementById('treasury').textContent='R$ '+treasury+' bi';document.getElementById('stability').textContent=stability+'%';document.getElementById('technology').textContent=technology+'/100';document.getElementById('date').textContent=`1 de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][month-1]} de ${year}`}
+function start(){selected=document.getElementById('country').value;year=+document.getElementById('scenario').value;month=1;treasury=100;stability=72;technology=35;document.getElementById('status').textContent='Você governa '+selected+'. Tome decisões para desenvolver o país.';log('Nova campanha iniciada: '+selected+' em '+year+'.');refresh()}
+document.getElementById('start').onclick=start;
+document.getElementById('scenario').onchange=e=>{year=+e.target.value;refresh()};
+document.getElementById('country').onchange=e=>selected=e.target.value;
+document.getElementById('month').onclick=()=>{month++;if(month>12){month=1;year++}treasury+=2;stability=Math.min(100,stability+0);refresh();log('Novo mês: '+month+'/'+year+'. Receita e despesas atualizadas (simulação).')};
+document.getElementById('auto').onclick=()=>{if(auto){clearInterval(auto);auto=null;document.getElementById('auto').textContent='Avanço automático: desligado'}else{auto=setInterval(()=>document.getElementById('month').click(),4000);document.getElementById('auto').textContent='Avanço automático: ligado'}};
+const content={
+gov:['Governo','Organize a administração pública e fortaleça as instituições.',['Reforma administrativa','Plano nacional de desenvolvimento']],
+eco:['Economia','Invista na produção, infraestrutura e estabilidade econômica.',['Programa industrial','Obras de infraestrutura','Reforma tributária']],
+soc:['Sociedade','Melhore os serviços públicos e a qualidade de vida.',['Expandir educação','Ampliar saúde pública']],
+dip:['Diplomacia','Busque acordos, comércio e relações pacíficas.',['Propor acordo comercial','Iniciar diálogo diplomático']],
+def:['Defesa','Estruture as forças de defesa e a indústria nacional.',['Modernizar equipamentos','Investir em pesquisa de defesa']]
+};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{let d=content[b.dataset.tab];document.getElementById('details').innerHTML='<b>'+d[0]+'</b><br>'+d[1];let a=document.getElementById('actions');a.innerHTML='';d[2].forEach((v,i)=>{let x=document.createElement('button');x.textContent=v;x.onclick=()=>{let cost=15;if(treasury<cost){log('Tesouro insuficiente para: '+v);return}treasury-=cost;if(b.dataset.tab==='eco')technology=Math.min(100,technology+3);if(b.dataset.tab==='soc')stability=Math.min(100,stability+3);refresh();log(v+' aprovado. Custo simulado: R$ 15 bi.')};a.appendChild(x)})});
+const countryNames=Object.values(names);
+document.getElementById('details').innerHTML='<b>Bem-vindo, comandante.</b><br>Escolha uma área acima para administrar sua nação. Toque nos países do mapa para consultar sua localização.';
+fetch('https://raw.githubusercontent.com/deldesierto/map-of-countries/master/countries.geojson').then(r=>r.json()).then(data=>{L.geoJSON(data,{style:{color:'#8094aa',weight:1,fillColor:'#31465b',fillOpacity:.18},onEachFeature:(f,l)=>{let n=f.properties.ADMIN||f.properties.name||'País';l.bindTooltip(n);l.on('click',()=>{document.getElementById('status').textContent='País selecionado no mapa: '+n+'. Para jogar, escolha-o na lista quando disponível.'})}}).addTo(map)}).catch(()=>log('Camada de fronteiras não carregou; o mapa-base continua disponível.'));
+refresh();
+</script>
+</body>
+</html>
