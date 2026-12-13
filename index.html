@@ -244,12 +244,57 @@ async function loadCountry(code,name){$('countryInfo').innerHTML='<b>'+name+'</b
 const pop=values.pop?Math.round(values.pop.value).toLocaleString('pt-BR')+' pessoas':'indisponível';const gdp=values.gdp?'US$ '+(values.gdp.value/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2})+' bilhões':'indisponível';const infl=values.infl?values.infl.value.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':'indisponível';const years=[values.pop?.year,values.gdp?.year,values.infl?.year].filter(Boolean);
 $('countryInfo').innerHTML='<b>'+name+'</b><br>População: '+pop+'<br>PIB nominal: '+gdp+'<br>Inflação anual: '+infl+'<br><small>Anos de referência: '+(years.join(', ')||'sem dados')+'. Fonte: Banco Mundial. Últimos dados publicados disponíveis, não necessariamente do mesmo ano.</small>';
 if(code===iso){$('population').textContent=values.pop? (values.pop.value/1e6).toFixed(1).replace('.',',')+' mi':'—';$('gdp').textContent=values.gdp?'US$ '+(values.gdp.value/1e12).toFixed(2).replace('.',',')+' tri':'—';$('inflation').textContent=values.infl?values.infl.value.toFixed(1).replace('.',',')+'%':'—'}}
-const countryLayers={};const map=L.map('map',{worldCopyJump:true}).setView([-12,-50],3);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
-fetch('https://raw.githubusercontent.com/deldesierto/map-of-countries/master/countries.geojson').then(r=>r.json()).then(data=>{
-L.geoJSON(data,{style:{color:'#7d93a3',weight:1,fillColor:'#37556d',fillOpacity:.25},onEachFeature:(feature,layer)=>{const p=feature.properties||{};const name=p.ADMIN||p.name||p.NAME||'País';const code=p.ISO_A3||p.ADM0_A3||p.iso_a3||'';countryLayers[code]=layer;layer.bindTooltip(name);layer.on('click',()=>{targetCountry=name;targetIso=code;$('selectedCountry').textContent=name;$('selectedHint').textContent='País selecionado para relações diplomáticas. Código ISO: '+(code||'não disponível');updateMapStyles();if(code){loadCountry(code,name);renderDiplomacy()}else $('countryInfo').innerHTML='<b>'+name+'</b><br>Não foi possível identificar o código internacional para consultar os indicadores.'})}}).addTo(map);
-loadCountry('BRA','Brasil');
-}).catch(()=>{log('A camada de fronteiras não carregou. Verifique a conexão com a internet.');loadCountry('BRA','Brasil')});
+const countryLayers={};
+const map=L.map('map',{worldCopyJump:true, tap:true, preferCanvas:false}).setView([-12,-50],3);
+const mapStatus=L.control({position:'topright'});
+mapStatus.onAdd=()=>{const div=L.DomUtil.create('div','map-status');div.textContent='Carregando países...';div.style.cssText='background:#101a22eF;color:#f0dfb7;padding:7px 10px;border:1px solid #647986;border-radius:3px;font:12px system-ui;';return div};
+mapStatus.addTo(map);
+function setMapStatus(message){const el=document.querySelector('.map-status');if(el)el.textContent=message}
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:18}).addTo(map);
+function selectMapCountry(name,code){
+ if(!code||code==='-99'||code==='ATA'){ $('selectedHint').textContent='Este território não possui código ISO compatível para consulta.';return}
+ targetCountry=name;targetIso=code;
+ $('selectedCountry').textContent=name;
+ $('selectedHint').textContent='País selecionado no mapa. Código ISO: '+code+'. Agora você pode consultar informações e usar as ações diplomáticas.';
+ loadCountry(code,name);renderDiplomacy();updateMapStyles();
+}
+async function loadWorldCountries(){
+ const sources=[
+  'https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson',
+  'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson'
+ ];
+ let lastError=null;
+ for(const url of sources){
+  try{
+   const response=await fetch(url,{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   if(!data.features||!data.features.length)throw new Error('Arquivo geográfico vazio');
+   const geoLayer=L.geoJSON(data,{
+    style:()=>({color:'#8da0ac',weight:1,fillColor:'#35536b',fillOpacity:.34}),
+    onEachFeature:(feature,layer)=>{
+     const p=feature.properties||{};
+     const name=p.ADMIN||p.name||p.NAME||p.admin||p.SOVEREIGNT||'País';
+     const code=p.ISO3166_1_Alpha_3||p['ISO3166-1-Alpha-3']||p.ISO_A3||p.ADM0_A3||p.iso_a3||p.ADM0_A3_US||'';
+     layer.bindTooltip(name,{sticky:true,direction:'auto'});
+     layer.on('click',()=>selectMapCountry(name,code));
+     layer.on('mouseover',()=>layer.setStyle({weight:2,color:'#f0d18a',fillOpacity:.58}));
+     layer.on('mouseout',()=>{if(map.hasLayer(geoLayer))geoLayer.resetStyle(layer)});
+     if(code&&code!=='-99')countryLayers[code]=layer;
+    }
+   }).addTo(map);
+   window.__eraWorldLayer=geoLayer;
+   setMapStatus('Países carregados: '+data.features.length+' • Toque em um país');
+   setTimeout(()=>map.invalidateSize(true),250);
+   return;
+  }catch(error){lastError=error}
+ }
+ setMapStatus('Não foi possível carregar as fronteiras. Verifique a internet e recarregue.');
+ log('Falha ao carregar o mapa político: '+(lastError?.message||'fonte indisponível')+'. O mapa-base ainda pode aparecer.');
+}
+window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(true),150));
+setTimeout(()=>map.invalidateSize(true),300);
+loadWorldCountries().then(()=>{loadCountry('BRA','Brasil');renderDiplomacy()});
 refresh();renderManagement();renderDiplomacy();renderArmy();
 </script>
 </body>
