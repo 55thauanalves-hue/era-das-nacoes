@@ -44,6 +44,34 @@ footer{color:#82929d;font-size:10px;padding:5px 12px 14px}
 .actionrow{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.actionrow button{font-size:11px;flex:1}
 @media(max-width:700px){.management{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Interface de grande estratégia — mapa como centro da campanha */
+:root{--bg:#0b1118;--panel:#17232d;--panel2:#202f3b;--line:#455766;--gold:#d5b36a;--text:#e8edf1;--muted:#9eacb7}
+body{background:radial-gradient(ellipse at 50% 0%,#243543 0,#101923 48%,#090f15 100%);font-family:Inter,system-ui,Arial,sans-serif}
+.top{min-height:68px;padding:9px 16px;background:linear-gradient(180deg,#263744,#121d26);border-bottom:2px solid #927541;box-shadow:0 3px 14px #0008}
+.brand{font-size:19px;white-space:nowrap}.brand small{font-size:9px}
+.topnav{justify-content:center;flex:1}.topnav button{background:linear-gradient(#354754,#202e39);border-color:#526573;color:#e0e7eb;font-weight:650;letter-spacing:.35px;padding:9px 12px}.topnav button:hover,.topnav button.active{background:linear-gradient(#78613a,#493b26);border-color:#d5b36a;color:#fff1ce}
+.topinfo{white-space:nowrap;background:#0c151d;border:1px solid #485965;border-radius:4px;padding:7px 9px}
+.layout{max-width:2100px;grid-template-columns:265px minmax(360px,1fr) 305px;gap:9px;padding:10px;min-height:calc(100vh - 85px);align-items:start}
+.rail{gap:9px}.panel{background:linear-gradient(150deg,rgba(35,51,63,.97),rgba(17,28,37,.98));border:1px solid #425563;border-top-color:#637887;border-radius:3px;padding:11px;box-shadow:0 5px 16px #0005}
+.panel h2{font-size:11px;letter-spacing:1.25px;color:#e1c17c;border-bottom:1px solid #536574;padding-bottom:8px}
+.stat{background:linear-gradient(145deg,#1d2c37,#101b24);border-color:#3b4d59}.stat b{color:#f3dfb3}
+.menu button{background:linear-gradient(145deg,#304451,#1b2a35);border-color:#465b69;color:#e1e8ec;font-weight:600}.menu button.active{background:linear-gradient(145deg,#705a35,#40331f);border-color:#d5b36a}
+.center{gap:9px}.maphead{background:linear-gradient(90deg,#293b48,#17242e);border-color:#536776;color:#e4d2a7;padding:10px 13px}
+.maphead b{letter-spacing:1.4px}.maphead span{color:#b4c2cb}
+.mapwrap{padding:5px;background:#101a22;border:1px solid #596b77;box-shadow:0 5px 20px #0008}
+#map{height:calc(100vh - 270px);min-height:520px;border:1px solid #647986;border-radius:2px}
+.mapfoot{background:#111c25;color:#a9b7c0}
+.leaflet-container{font:12px system-ui,Arial,sans-serif}.leaflet-control-zoom a{background:#1b2b36!important;color:#eee!important;border-color:#536775!important}.leaflet-control-attribution{background:#101a22d9!important;color:#b6c2c9!important}.leaflet-control-attribution a{color:#dfc17d!important}
+#countryInfo{font-size:12px}.mini{background:linear-gradient(145deg,#1d2d38,#111d26);border-color:#3e5360}
+.orderbox{border-color:#8d7549;background:linear-gradient(145deg,#2c302b,#17232b)}.orderbox textarea{background:#0b151d;border-color:#63717a;min-height:90px}.orderbox button{background:linear-gradient(#8b6d37,#5a4527);border-color:#d4b36e}
+#feedback{padding:7px 9px;background:#0d1820;border:1px solid #354854;border-radius:3px}
+#date{font-size:14px;color:#f1dba8}
+footer{max-width:2100px;margin:auto;color:#758794}
+@media(min-width:1500px){.layout{grid-template-columns:285px minmax(500px,1fr) 325px}.panel{padding:13px}#map{height:calc(100vh - 255px)}}
+@media(max-width:1050px){.layout{grid-template-columns:220px minmax(280px,1fr)}.right{grid-column:1/-1}.topnav{justify-content:flex-start}}
+@media(max-width:700px){.top{position:relative;gap:8px;padding:10px}.brand{font-size:17px}.topnav{overflow-x:auto;width:100%;padding-bottom:3px}.topnav button{font-size:11px;padding:8px 10px}.topinfo{width:100%;justify-content:space-between}.layout{display:flex;flex-direction:column;padding:6px}.center{order:0;width:100%}.left{order:1;width:100%}.right{order:2;width:100%;display:flex}#map{height:56vh;min-height:330px}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.maphead{font-size:9px}.mapfoot{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -58,18 +86,18 @@ footer{color:#82929d;font-size:10px;padding:5px 12px 14px}
   <section class="panel"><h2>Indicadores nacionais</h2><div class="statgrid">
    <div class="stat"><span>Tesouro</span><b id="treasury">R$ 100 bi</b></div><div class="stat"><span>PIB</span><b id="gdp">—</b></div><div class="stat"><span>População</span><b id="population">—</b></div><div class="stat"><span>Estabilidade</span><b id="stability">72%</b></div><div class="stat"><span>Inflação</span><b id="inflation">—</b></div><div class="stat"><span>Tecnologia</span><b id="technology">35/100</b></div>
   </div><p class="hint">Os dados econômicos externos são obtidos das fontes indicadas no painel de informações. Tesouro, estabilidade e tecnologia são valores iniciais de simulação.</p></section>
-  <section class="panel"><h2>Menu nacional</h2><div class="menu"><button data-area="government">🏛 Governo</button><button data-area="economy">🏭 Economia</button><button data-area="society">🎓 Sociedade</button><button data-area="diplomacy">🤝 Diplomacia</button><button data-area="military">⚔ Defesa</button><button data-area="technology">🔬 Pesquisa</button></div></section>
+  <section class="panel"><h2>CENTRAL DE COMANDO</h2><div class="menu"><button data-area="government">🏛 Governo</button><button data-area="economy">🏭 Economia</button><button data-area="society">🎓 Sociedade</button><button data-area="diplomacy">🤝 Diplomacia</button><button data-area="military">⚔ Defesa</button><button data-area="technology">🔬 Pesquisa</button></div></section>
   <section class="panel"><h2>Calendário</h2><p style="margin:0 0 8px">Data: <span id="dateSide">1 de janeiro de 2026</span></p><div class="calendar"><button class="gold" id="nextMonth">Avançar mês</button><button id="auto">Automático: não</button></div></section>
  </aside>
  <section class="center">
-  <div class="maphead"><b>TEATRO DE OPERAÇÕES MUNDIAL</b><span>Selecione um país no mapa</span></div>
+  <div class="maphead"><b>MAPA ESTRATÉGICO MUNDIAL</b><span>Clique em um território para consultar e interagir</span></div>
   <div class="mapwrap"><div id="map"></div><div class="mapfoot"><span>Mapa político mundial</span><span>OpenStreetMap • Leaflet</span></div></div>
   <section class="panel"><h2 id="areaTitle">Central de comando</h2><div id="areaText">Escolha uma área nos menus para visualizar as opções. Para emitir uma decisão própria, escreva uma ordem no campo abaixo.</div></section>
-  <section class="panel orderbox"><h2>Ordens nacionais — comando livre</h2><p class="hint">Escreva com suas próprias palavras o que deseja mudar no país: leis, economia, educação, infraestrutura, diplomacia, defesa e muito mais.</p><textarea id="order" placeholder="Ex.: Criar um plano nacional de industrialização, construir ferrovias, ampliar escolas técnicas e modernizar a rede elétrica..."></textarea><button class="gold" id="sendOrder">Enviar ordem ao governo</button><p id="feedback">A ordem será registrada no diário da campanha. Os efeitos ainda são simulados nesta versão.</p></section>
+  <section class="panel orderbox"><h2>SALA DE DECISÕES NACIONAIS</h2><p class="hint">Escreva com suas próprias palavras o que deseja mudar no país: leis, economia, educação, infraestrutura, diplomacia, defesa e muito mais.</p><textarea id="order" placeholder="Ex.: Criar um plano nacional de industrialização, construir ferrovias, ampliar escolas técnicas e modernizar a rede elétrica..."></textarea><button class="gold" id="sendOrder">Enviar ordem ao governo</button><p id="feedback">A ordem será registrada no diário da campanha. Os efeitos ainda são simulados nesta versão.</p></section>
  </section>
  <aside class="rail right">
-  <section class="panel"><h2>Informações do país</h2><div id="countryInfo"><b>Brasil</b><br>Carregando indicadores públicos recentes...</div></section>
-  <section class="panel"><h2>País selecionado</h2><div id="selectedCountry" style="font-size:18px;color:#f0dfb7;font-weight:700">Brasil</div><p class="hint" id="selectedHint">Clique em um país no mapa para consultar os indicadores disponíveis.</p></section>
+  <section class="panel"><h2>INTELIGÊNCIA E INFORMAÇÕES</h2><div id="countryInfo"><b>Brasil</b><br>Carregando indicadores públicos recentes...</div></section>
+  <section class="panel"><h2>PAÍS EM FOCO</h2><div id="selectedCountry" style="font-size:18px;color:#f0dfb7;font-weight:700">Brasil</div><p class="hint" id="selectedHint">Clique em um país no mapa para consultar os indicadores disponíveis.</p></section>
 
   <section class="panel"><h2>Estado da nação</h2><div class="management">
    <div class="mini"><span>Indústria</span><b id="mIndustry">0</b></div><div class="mini"><span>Infraestrutura</span><b id="mInfrastructure">0</b></div>
@@ -81,7 +109,7 @@ footer{color:#82929d;font-size:10px;padding:5px 12px 14px}
   <section class="panel"><h2>Política e sociedade</h2><div id="politicsReport" class="hint">Apoio popular, estabilidade e pressões sociais serão atualizados com o tempo.</div></section>
   <section class="panel"><h2>Pesquisa e objetivos</h2><div id="researchReport" class="hint">Pesquisas serão desenvolvidas ao longo dos meses.</div><div class="progress"><i id="researchProgress"></i></div><div class="actionrow"><button id="researchButton">Iniciar pesquisa</button><button id="taxButton">Ajustar impostos</button></div></section>
   <section class="panel"><h2>Diplomacia internacional</h2><div id="diplomacyReport" class="hint">Selecione outro país no mapa para iniciar relações diplomáticas.</div><div class="actionrow"><button id="tradeButton">Propor comércio</button><button id="warButton">Declarar guerra</button><button id="peaceButton">Propor paz</button></div></section>
-  <section class="panel"><h2>Diário de acontecimentos</h2><div class="log" id="log"><p>Campanha pronta. Assuma o governo para começar.</p></div></section>
+  <section class="panel"><h2>RELATÓRIO DE ACONTECIMENTOS</h2><div class="log" id="log"><p>Campanha pronta. Assuma o governo para começar.</p></div></section>
  </aside>
 </main>
 <footer>Protótipo em desenvolvimento. Estatísticas públicas: Banco Mundial (último ano disponível por indicador). Decisões e consequências ainda são uma simulação inicial; cenários históricos não possuem séries completas de fronteiras e dados.</footer>
