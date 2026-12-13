@@ -91,7 +91,7 @@ footer{max-width:2100px;margin:auto;color:#758794}
  </aside>
  <section class="center">
   <div class="maphead"><b>MAPA ESTRATÉGICO MUNDIAL</b><span>Clique em um território para consultar e interagir</span></div>
-  <div class="mapwrap"><div id="map"></div><div class="mapfoot"><span>Mapa político mundial</span><span>OpenStreetMap • Leaflet</span></div></div>
+  <div class="mapwrap"><div id="map"></div><div class="mapfoot"><span>Mapa político mundial</span><span>Azul: neutro • Verde: comércio • Vermelho: guerra • Dourado: selecionado</span></div></div>
   <section class="panel"><h2 id="areaTitle">Central de comando</h2><div id="areaText">Escolha uma área nos menus para visualizar as opções. Para emitir uma decisão própria, escreva uma ordem no campo abaixo.</div></section>
   <section class="panel orderbox"><h2>SALA DE DECISÕES NACIONAIS</h2><p class="hint">Escreva com suas próprias palavras o que deseja mudar no país: leis, economia, educação, infraestrutura, diplomacia, defesa e muito mais.</p><textarea id="order" placeholder="Ex.: Criar um plano nacional de industrialização, construir ferrovias, ampliar escolas técnicas e modernizar a rede elétrica..."></textarea><button class="gold" id="sendOrder">Enviar ordem ao governo</button><p id="feedback">A ordem será registrada no diário da campanha. Os efeitos ainda são simulados nesta versão.</p></section>
  </section>
@@ -108,7 +108,7 @@ footer{max-width:2100px;margin:auto;color:#758794}
   <section class="panel"><h2>Projetos nacionais</h2><div id="projectList" class="log">Nenhum projeto iniciado.</div></section>
   <section class="panel"><h2>Política e sociedade</h2><div id="politicsReport" class="hint">Apoio popular, estabilidade e pressões sociais serão atualizados com o tempo.</div></section>
   <section class="panel"><h2>Pesquisa e objetivos</h2><div id="researchReport" class="hint">Pesquisas serão desenvolvidas ao longo dos meses.</div><div class="progress"><i id="researchProgress"></i></div><div class="actionrow"><button id="researchButton">Iniciar pesquisa</button><button id="taxButton">Ajustar impostos</button></div></section>
-  <section class="panel"><h2>Diplomacia internacional</h2><div id="diplomacyReport" class="hint">Selecione outro país no mapa para iniciar relações diplomáticas.</div><div class="actionrow"><button id="tradeButton">Propor comércio</button><button id="warButton">Declarar guerra</button><button id="peaceButton">Propor paz</button></div></section>
+  <section class="panel"><h2>Diplomacia internacional</h2><div id="diplomacyReport" class="hint">Selecione outro país no mapa para iniciar relações diplomáticas.</div><div class="actionrow"><button id="relationButton">Melhorar relações</button><button id="tradeButton">Propor comércio</button><button id="warButton">Declarar guerra</button><button id="peaceButton">Propor paz</button></div></section>
   <section class="panel"><h2>COMANDO MILITAR E FRENTES</h2><div class="management">
    <div class="mini"><span>Divisões</span><b id="armyDivisions">10</b></div>
    <div class="mini"><span>Efetivo disponível</span><b id="armyManpower">500 mil</b></div>
@@ -204,16 +204,28 @@ function renderArmy(){
 }
 $('recruitButton').onclick=()=>{if(!campaign){$('feedback').textContent='Assuma o governo primeiro.';return}if(treasury<8||gameState.manpower<25){$('feedback').textContent='Recursos insuficientes: são necessários R$ 8 bi e 25 mil efetivos.';return}treasury-=8;gameState.divisions+=5;gameState.manpower-=25;gameState.readiness=Math.max(40,gameState.readiness-3);log('Cinco divisões recrutadas. R$ 8 bi investidos na expansão das forças terrestres.');refresh();renderArmy();renderManagement();saveGame()};
 $('mobilizeButton').onclick=()=>{if(!campaign){$('feedback').textContent='Assuma o governo primeiro.';return}gameState.readiness=Math.min(100,gameState.readiness+15);gameState.manpower+=25;log('Reservas mobilizadas. Prontidão militar aumentada; custos operacionais serão refletidos no orçamento.');renderArmy();saveGame()};
+function updateMapStyles(){
+ Object.entries(countryLayers).forEach(([code,layer])=>{
+  let style={color:'#7d93a3',weight:1,fillColor:'#37556d',fillOpacity:.25};
+  if(gameState.wars.includes(code))style={color:'#d47770',weight:1.5,fillColor:'#a33d36',fillOpacity:.58};
+  else if(gameState.tradePartners.includes(code))style={color:'#7fbd91',weight:1.5,fillColor:'#347b55',fillOpacity:.5};
+  if(code===targetIso)style={color:'#f0d18a',weight:2.5,fillColor:'#b08a48',fillOpacity:.7};
+  layer.setStyle(style);
+ });
+}
 function renderDiplomacy(){
  const partner=gameState.tradePartners.includes(targetIso);
  const war=gameState.wars.includes(targetIso);
  const relation=gameState.relations[targetIso]??0;
- $('diplomacyReport').textContent=targetIso===iso?'Seu governo está selecionado. Escolha outro país no mapa.':targetCountry+' • Relação: '+relation+'/100 • '+(war?'Em guerra':partner?'Parceiro comercial':'Sem acordo ativo')+'. Comércio gera R$ 2 bi mensais; guerras custam R$ 3 bi por mês. '+(war?'Progresso militar simulado: '+(gameState.warProgress[targetIso]||0)+'%.':'');
- $('tradeButton').disabled=!campaign||targetIso===iso||partner||war;
+ $('diplomacyReport').textContent=targetIso===iso?'Seu governo está selecionado. Escolha outro país no mapa.':targetCountry+' • Relação: '+relation+'/100 • '+(war?'Em guerra':partner?'Parceiro comercial':'Sem acordo ativo')+'. Comércio gera R$ 2 bi mensais; guerras custam R$ 3 bi por mês. '+(war?'Progresso militar simulado: '+(gameState.warProgress[targetIso]||0)+'%.':'')+(relation<=-50?' Relações hostis dificultam novos acordos.':'');
+ $('relationButton').disabled=!campaign||targetIso===iso||war||relation>=100;
+ $('tradeButton').disabled=!campaign||targetIso===iso||partner||war||relation<=-50;
  $('warButton').disabled=!campaign||targetIso===iso||war;
  $('peaceButton').disabled=!campaign||!war;
+ updateMapStyles();
 }
-$('tradeButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.tradePartners.includes(targetIso)||gameState.wars.includes(targetIso))return;gameState.tradePartners.push(targetIso);gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??20)+15);log('Acordo comercial firmado com '+targetCountry+'. Receita mensal simulada +R$ 2 bi.');renderDiplomacy();saveGame()};
+$('relationButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso)||treasury<3)return;treasury-=3;gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??0)+15);log('Missão diplomática enviada a '+targetCountry+'. Relações melhoraram em 15 pontos; custo R$ 3 bi.');refresh();renderDiplomacy();saveGame()};
+$('tradeButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.tradePartners.includes(targetIso)||gameState.wars.includes(targetIso)||(gameState.relations[targetIso]??0)<=-50)return;gameState.tradePartners.push(targetIso);gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??20)+15);log('Acordo comercial firmado com '+targetCountry+'. Receita mensal simulada +R$ 2 bi.');renderDiplomacy();saveGame()};
 $('warButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso))return;gameState.tradePartners=gameState.tradePartners.filter(x=>x!==targetIso);gameState.wars.push(targetIso);gameState.warProgress[targetIso]=0;gameState.relations[targetIso]=Math.max(-100,(gameState.relations[targetIso]??0)-50);stability=Math.max(0,stability-8);log('Guerra declarada contra '+targetCountry+'. O conflito aumenta despesas em R$ 3 bi mensais e reduz a estabilidade.');refresh();renderDiplomacy();renderManagement();saveGame()};
 $('peaceButton').onclick=()=>{if(!campaign||!gameState.wars.includes(targetIso))return;gameState.wars=gameState.wars.filter(x=>x!==targetIso);delete gameState.warProgress[targetIso];gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??-50)+20);stability=Math.min(100,stability+3);log('Acordo de paz firmado com '+targetCountry+'.');refresh();renderDiplomacy();saveGame()};
 function renderManagement(){
@@ -235,7 +247,7 @@ if(code===iso){$('population').textContent=values.pop? (values.pop.value/1e6).to
 const countryLayers={};const map=L.map('map',{worldCopyJump:true}).setView([-12,-50],3);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
 fetch('https://raw.githubusercontent.com/deldesierto/map-of-countries/master/countries.geojson').then(r=>r.json()).then(data=>{
-L.geoJSON(data,{style:{color:'#7d93a3',weight:1,fillColor:'#37556d',fillOpacity:.25},onEachFeature:(feature,layer)=>{const p=feature.properties||{};const name=p.ADMIN||p.name||p.NAME||'País';const code=p.ISO_A3||p.ADM0_A3||p.iso_a3||'';countryLayers[code]=layer;layer.bindTooltip(name);layer.on('click',()=>{Object.values(countryLayers).forEach(l=>l.setStyle({color:'#7d93a3',weight:1,fillColor:'#37556d',fillOpacity:.25}));layer.setStyle({color:'#f0d18a',weight:2,fillColor:'#b08a48',fillOpacity:.55});targetCountry=name;targetIso=code;$('selectedCountry').textContent=name;$('selectedHint').textContent='País selecionado para relações diplomáticas. Código ISO: '+(code||'não disponível');if(code){loadCountry(code,name);renderDiplomacy()}else $('countryInfo').innerHTML='<b>'+name+'</b><br>Não foi possível identificar o código internacional para consultar os indicadores.'})}}).addTo(map);
+L.geoJSON(data,{style:{color:'#7d93a3',weight:1,fillColor:'#37556d',fillOpacity:.25},onEachFeature:(feature,layer)=>{const p=feature.properties||{};const name=p.ADMIN||p.name||p.NAME||'País';const code=p.ISO_A3||p.ADM0_A3||p.iso_a3||'';countryLayers[code]=layer;layer.bindTooltip(name);layer.on('click',()=>{targetCountry=name;targetIso=code;$('selectedCountry').textContent=name;$('selectedHint').textContent='País selecionado para relações diplomáticas. Código ISO: '+(code||'não disponível');updateMapStyles();if(code){loadCountry(code,name);renderDiplomacy()}else $('countryInfo').innerHTML='<b>'+name+'</b><br>Não foi possível identificar o código internacional para consultar os indicadores.'})}}).addTo(map);
 loadCountry('BRA','Brasil');
 }).catch(()=>{log('A camada de fronteiras não carregou. Verifique a conexão com a internet.');loadCountry('BRA','Brasil')});
 refresh();renderManagement();renderDiplomacy();renderArmy();
