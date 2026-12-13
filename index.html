@@ -279,7 +279,7 @@ async function loadWorldCountries(){
      layer.bindTooltip(name,{sticky:true,direction:'auto'});
      layer.on('click',()=>selectMapCountry(name,code));
      layer.on('mouseover',()=>layer.setStyle({weight:2,color:'#f0d18a',fillOpacity:.58}));
-     layer.on('mouseout',()=>{if(map.hasLayer(geoLayer))geoLayer.resetStyle(layer)});
+     layer.on('mouseout',()=>updateMapStyles());
      if(code&&code!=='-99')countryLayers[code]=layer;
     }
    }).addTo(map);
