@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Era das Nações</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
 <style>
 :root{--bg:#101820;--panel:#1c2934;--panel2:#263744;--line:#435563;--gold:#d7b56d;--text:#e9edf0;--muted:#aab8c2;--blue:#35536b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Arial,sans-serif}
@@ -60,9 +60,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#243543 0,#101923 48%,#090f15 
 .center{gap:9px}.maphead{background:linear-gradient(90deg,#293b48,#17242e);border-color:#536776;color:#e4d2a7;padding:10px 13px}
 .maphead b{letter-spacing:1.4px}.maphead span{color:#b4c2cb}
 .mapwrap{padding:5px;background:#101a22;border:1px solid #596b77;box-shadow:0 5px 20px #0008}
-#map{height:calc(100vh - 270px);min-height:520px;border:1px solid #647986;border-radius:2px}
+#map{height:min(68vh,760px);min-height:420px;border:1px solid #647986;border-radius:2px;isolation:isolate}
 .mapfoot{background:#111c25;color:#a9b7c0}
-.leaflet-container{font:12px system-ui,Arial,sans-serif}.leaflet-control-zoom a{background:#1b2b36!important;color:#eee!important;border-color:#536775!important}.leaflet-control-attribution{background:#101a22d9!important;color:#b6c2c9!important}.leaflet-control-attribution a{color:#dfc17d!important}
+.leaflet-container{font:12px system-ui,Arial,sans-serif;outline:0}.leaflet-interactive{transition:fill-opacity .12s ease,stroke-width .12s ease}.map-status{box-shadow:0 2px 8px #0007}.leaflet-control-zoom a{background:#1b2b36!important;color:#eee!important;border-color:#536775!important}.leaflet-control-attribution{background:#101a22d9!important;color:#b6c2c9!important}.leaflet-control-attribution a{color:#dfc17d!important}
 #countryInfo{font-size:12px}.mini{background:linear-gradient(145deg,#1d2d38,#111d26);border-color:#3e5360}
 .orderbox{border-color:#8d7549;background:linear-gradient(145deg,#2c302b,#17232b)}.orderbox textarea{background:#0b151d;border-color:#63717a;min-height:90px}.orderbox button{background:linear-gradient(#8b6d37,#5a4527);border-color:#d4b36e}
 #feedback{padding:7px 9px;background:#0d1820;border:1px solid #354854;border-radius:3px}
@@ -70,7 +70,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#243543 0,#101923 48%,#090f15 
 footer{max-width:2100px;margin:auto;color:#758794}
 @media(min-width:1500px){.layout{grid-template-columns:285px minmax(500px,1fr) 325px}.panel{padding:13px}#map{height:calc(100vh - 255px)}}
 @media(max-width:1050px){.layout{grid-template-columns:220px minmax(280px,1fr)}.right{grid-column:1/-1}.topnav{justify-content:flex-start}}
-@media(max-width:700px){.top{position:relative;gap:8px;padding:10px}.brand{font-size:17px}.topnav{overflow-x:auto;width:100%;padding-bottom:3px}.topnav button{font-size:11px;padding:8px 10px}.topinfo{width:100%;justify-content:space-between}.layout{display:flex;flex-direction:column;padding:6px}.center{order:0;width:100%}.left{order:1;width:100%}.right{order:2;width:100%;display:flex}#map{height:56vh;min-height:330px}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.maphead{font-size:9px}.mapfoot{font-size:9px}}
+@media(max-width:700px){.top{position:relative;gap:8px;padding:10px}.brand{font-size:17px}.topnav{overflow-x:auto;width:100%;padding-bottom:3px}.topnav button{font-size:11px;padding:8px 10px}.topinfo{width:100%;justify-content:space-between}.layout{display:flex;flex-direction:column;padding:6px}.center{order:0;width:100%}.left{order:1;width:100%}.right{order:2;width:100%;display:flex}#map{height:52vh;min-height:300px;max-height:560px}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.maphead{font-size:9px}.mapfoot{font-size:9px}}
 
 </style>
 </head>
@@ -120,7 +120,7 @@ footer{max-width:2100px;margin:auto;color:#758794}
  </aside>
 </main>
 <footer>Protótipo em desenvolvimento. Estatísticas públicas: Banco Mundial (último ano disponível por indicador). Decisões e consequências ainda são uma simulação inicial; cenários históricos não possuem séries completas de fronteiras e dados.</footer>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'"></script>
 <script>
 const $=id=>document.getElementById(id);
 let country='Brasil',iso='BRA',targetCountry='Brasil',targetIso='BRA',year=2026,month=1,treasury=100,stability=72,technology=35,timer=null,campaign=false;
@@ -214,14 +214,15 @@ function updateMapStyles(){
  });
 }
 function renderDiplomacy(){
+ const validTarget=!!targetIso;
  const partner=gameState.tradePartners.includes(targetIso);
  const war=gameState.wars.includes(targetIso);
  const relation=gameState.relations[targetIso]??0;
  $('diplomacyReport').textContent=targetIso===iso?'Seu governo está selecionado. Escolha outro país no mapa.':targetCountry+' • Relação: '+relation+'/100 • '+(war?'Em guerra':partner?'Parceiro comercial':'Sem acordo ativo')+'. Comércio gera R$ 2 bi mensais; guerras custam R$ 3 bi por mês. '+(war?'Progresso militar simulado: '+(gameState.warProgress[targetIso]||0)+'%.':'')+(relation<=-50?' Relações hostis dificultam novos acordos.':'');
- $('relationButton').disabled=!campaign||targetIso===iso||war||relation>=100;
- $('tradeButton').disabled=!campaign||targetIso===iso||partner||war||relation<=-50;
- $('warButton').disabled=!campaign||targetIso===iso||war;
- $('peaceButton').disabled=!campaign||!war;
+ $('relationButton').disabled=!campaign||!validTarget||targetIso===iso||war||relation>=100;
+ $('tradeButton').disabled=!campaign||!validTarget||targetIso===iso||partner||war||relation<=-50;
+ $('warButton').disabled=!campaign||!validTarget||targetIso===iso||war;
+ $('peaceButton').disabled=!campaign||!validTarget||!war;
  updateMapStyles();
 }
 $('relationButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso)||treasury<3)return;treasury-=3;gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??0)+15);log('Missão diplomática enviada a '+targetCountry+'. Relações melhoraram em 15 pontos; custo R$ 3 bi.');refresh();renderDiplomacy();saveGame()};
@@ -252,11 +253,17 @@ mapStatus.addTo(map);
 function setMapStatus(message){const el=document.querySelector('.map-status');if(el)el.textContent=message}
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:18}).addTo(map);
 function selectMapCountry(name,code){
- if(!code||code==='-99'||code==='ATA'){ $('selectedHint').textContent='Este território não possui código ISO compatível para consulta.';return}
- targetCountry=name;targetIso=code;
+ targetCountry=name;
+ targetIso=(code&&code!=='-99'&&code!=='ATA')?code:'';
  $('selectedCountry').textContent=name;
- $('selectedHint').textContent='País selecionado no mapa. Código ISO: '+code+'. Agora você pode consultar informações e usar as ações diplomáticas.';
- loadCountry(code,name);renderDiplomacy();updateMapStyles();
+ if(targetIso){
+  $('selectedHint').textContent='País selecionado • código ISO '+targetIso+'. Consulte os dados e use as ações diplomáticas.';
+  loadCountry(targetIso,name);
+ }else{
+  $('selectedHint').textContent='Território selecionado. Não há código ISO compatível para consultar dados ou realizar diplomacia.';
+  $('countryInfo').innerHTML='<b>'+name+'</b><br><small>Território identificado no mapa; código internacional indisponível.</small>';
+ }
+ renderDiplomacy();updateMapStyles();
 }
 async function loadWorldCountries(){
  const sources=[
@@ -274,8 +281,8 @@ async function loadWorldCountries(){
     style:()=>({color:'#8da0ac',weight:1,fillColor:'#35536b',fillOpacity:.34}),
     onEachFeature:(feature,layer)=>{
      const p=feature.properties||{};
-     const name=p.ADMIN||p.name||p.NAME||p.admin||p.SOVEREIGNT||'País';
-     const code=p.ISO3166_1_Alpha_3||p['ISO3166-1-Alpha-3']||p.ISO_A3||p.ADM0_A3||p.iso_a3||p.ADM0_A3_US||'';
+     const name=p.ADMIN||p.NAME_EN||p.NAME||p.name||p.NAME_LONG||p.FORMAL_EN||p.SOVEREIGNT||'Território';
+     const code=p.ISO3166_1_Alpha_3||p['ISO3166-1-Alpha-3']||p.ISO_A3||p.ISO_A3_EH||p.ADM0_A3||p.iso_a3||p.ADM0_A3_US||p.SOV_A3||p.GU_A3||p.WB_A3||'';
      layer.bindTooltip(name,{sticky:true,direction:'auto'});
      layer.on('click',()=>selectMapCountry(name,code));
      layer.on('mouseover',()=>layer.setStyle({weight:2,color:'#f0d18a',fillOpacity:.58}));
@@ -284,12 +291,12 @@ async function loadWorldCountries(){
     }
    }).addTo(map);
    window.__eraWorldLayer=geoLayer;
-   setMapStatus('Países carregados: '+data.features.length+' • Toque em um país');
+   setMapStatus('Mapa pronto • '+data.features.length+' territórios • toque para selecionar');
    setTimeout(()=>map.invalidateSize(true),250);
    return;
   }catch(error){lastError=error}
  }
- setMapStatus('Não foi possível carregar as fronteiras. Verifique a internet e recarregue.');
+ setMapStatus('Fronteiras indisponíveis • confira a conexão e recarregue');
  log('Falha ao carregar o mapa político: '+(lastError?.message||'fonte indisponível')+'. O mapa-base ainda pode aparecer.');
 }
 window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(true),150));
