@@ -81,22 +81,45 @@ function updateDate(){const s='1 de '+months[month-1]+' de '+year;$('date').text
 function refresh(){ $('treasury').textContent='R$ '+treasury+' bi';$('stability').textContent=stability+'%';$('technology').textContent=technology+'/100';updateDate()}
 function setArea(key){const a=areas[key];$('areaTitle').textContent=a[0];$('areaText').textContent=a[1];document.querySelectorAll('[data-area]').forEach(b=>b.classList.toggle('active',b.dataset.area===key))}
 document.querySelectorAll('[data-area]').forEach(b=>b.addEventListener('click',()=>setArea(b.dataset.area)));
-function startCampaign(){country=$('country').selectedOptions[0].textContent;iso=$('country').value;year=+$('scenario').value;month=1;treasury=100;stability=72;technology=35;campaign=true;$('campaignStatus').textContent='Você está no comando de '+country+'.';$('selectedCountry').textContent=country;refresh();loadCountry(iso,country);log('Campanha iniciada: '+country+', ano '+year+'.');}
+function startCampaign(){country=$('country').selectedOptions[0].textContent;iso=$('country').value;year=+$('scenario').value;month=1;treasury=100;stability=72;technology=35;for(const k of Object.keys(gameState)){if(Array.isArray(gameState[k]))gameState[k]=[];else gameState[k]=0}campaign=true;$('campaignStatus').textContent='Você está no comando de '+country+'.';$('selectedCountry').textContent=country;loadGame();refresh();loadCountry(iso,country);log('Campanha iniciada: '+country+', ano '+year+'.');}
 $('takeControl').onclick=startCampaign;
 $('country').onchange=e=>{iso=e.target.value;country=e.target.selectedOptions[0].textContent;$('selectedCountry').textContent=country;loadCountry(iso,country)};
 $('scenario').onchange=e=>{year=+e.target.value;month=1;refresh()};
-function nextMonth(){month++;if(month>12){month=1;year++}treasury+=2;refresh();log('O calendário avançou para '+months[month-1]+' de '+year+'. Receita mensal simulada incorporada.')}
+function nextMonth(){month++;if(month>12){month=1;year++}treasury+=2;const growth=gameState.industry+gameState.infrastructure+gameState.employment;stability=Math.min(100,stability+(gameState.education>0?1:0));technology=Math.min(100,technology+(gameState.science>0?1:0));refresh();saveGame();log('O calendário avançou para '+months[month-1]+' de '+year+'. Receita mensal simulada +R$ 2 bi; atividade dos projetos: '+growth+'.')}
 $('nextMonth').onclick=nextMonth;
 $('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}else{timer=setInterval(nextMonth,5000);$('auto').textContent='Automático: sim'}};
-function sendOrder(){const value=$('order').value.trim();if(!value){$('feedback').textContent='Escreva uma ordem antes de enviar.';return}let cost=10,effects=[];const t=value.toLowerCase();
-if(/indústr|fábr|manufatur|semicondutor|produção/.test(t)){cost+=10;technology=Math.min(100,technology+3);effects.push('programa produtivo registrado; tecnologia +3')}
-if(/escol|educa|univers|técnic|professor/.test(t)){cost+=5;stability=Math.min(100,stability+2);effects.push('programa educacional registrado; estabilidade +2')}
-if(/estrad|ferrovi|porto|infraestrutura|energia|saneamento|moradia|habitaç/.test(t)){cost+=10;effects.push('programa de infraestrutura registrado')}
-if(/imposto|tribut|orçamento|moeda|inflaç/.test(t))effects.push('medida econômica e fiscal registrada');
-if(/diplomac|acordo|comércio|tratado|embaixad|aliança/.test(t))effects.push('iniciativa diplomática registrada');
-if(/exército|marinha|aeronáut|defesa|militar/.test(t)){cost+=10;effects.push('programa de defesa registrado')}
-if(treasury<cost){$('feedback').textContent='Tesouro insuficiente para o custo simulado de R$ '+cost+' bi.';return}
-treasury-=cost;refresh();const result=effects.length?effects.join('; '):'ordem registrada para análise';log('Ordem de '+country+': '+value+' | '+result+' | custo simulado R$ '+cost+' bi.');$('feedback').textContent='Ordem registrada. '+result+'. Custo simulado: R$ '+cost+' bi.';$('order').value=''}
+const gameState={industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,laws:[],projects:[]};
+function saveGame(){try{localStorage.setItem('eraNation_'+iso+'_'+year,JSON.stringify({treasury,stability,technology,gameState,month}))}catch(e){}}
+function loadGame(){try{const v=JSON.parse(localStorage.getItem('eraNation_'+iso+'_'+year)||'null');if(v){treasury=v.treasury;stability=v.stability;technology=v.technology;month=v.month;Object.assign(gameState,v.gameState||{});refresh()}}catch(e){}}
+function contains(t,words){return words.some(w=>t.includes(w))}
+function sendOrder(){
+ const value=$('order').value.trim();
+ if(!value){$('feedback').textContent='Escreva uma ordem antes de enviar.';return}
+ const t=value.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ const actions=[];
+ const add=(name,cost,description,apply)=>actions.push({name,cost,description,apply});
+ // A ordem pode conter várias medidas: cada bloco reconhecido gera uma ação independente.
+ if(contains(t,['industria','fabrica','fabricas','manufatura','producao nacional','parque industrial','semicondutor','microchip']))add('Industrialização',22,'Programa industrial aprovado',()=>{gameState.industry+=2;technology=Math.min(100,technology+2);gameState.employment+=1});
+ if(contains(t,['ferrovia','ferrovias','estrada','rodovia','porto','aeroporto','infraestrutura','ponte','logistica']))add('Infraestrutura',18,'Obras de infraestrutura iniciadas',()=>{gameState.infrastructure+=2;gameState.employment+=1});
+ if(contains(t,['educacao','escola','escolas','universidade','universidades','professor','ensino tecnico','bolsa de estudo']))add('Educação',14,'Plano educacional aprovado',()=>{gameState.education+=2;stability=Math.min(100,stability+1);technology=Math.min(100,technology+1)});
+ if(contains(t,['hospital','hospitais','saude','medico','clinica','saneamento','vacina']))add('Saúde pública',14,'Expansão dos serviços públicos de saúde',()=>{gameState.health+=2;stability=Math.min(100,stability+2)});
+ if(contains(t,['exercito','marinha','aeronautica','forcas armadas','defesa nacional','equipamento militar','industria de defesa']))add('Defesa',20,'Programa de defesa e modernização iniciado',()=>{gameState.military+=2});
+ if(contains(t,['diplomacia','acordo','tratado','alianca','embaixada','cooperacao','comercio exterior','negociacao']))add('Diplomacia',8,'Iniciativa diplomática registrada',()=>{gameState.diplomacy+=2});
+ if(contains(t,['pesquisa','ciencia','tecnologia','laboratorio','inovacao','inteligencia artificial','energia nuclear','energia solar','bateria']))add('Ciência e tecnologia',16,'Programa de pesquisa iniciado',()=>{gameState.science+=2;technology=Math.min(100,technology+3)});
+ if(contains(t,['imposto','tributaria','tributario','arrecadacao','orcamento','reforma fiscal']))add('Reforma fiscal',10,'Reforma fiscal encaminhada',()=>{gameState.publicSupport+=1;treasury+=5});
+ if(contains(t,['moradia','habitacao','casas populares','habitação']))add('Habitação',15,'Programa habitacional aprovado',()=>{gameState.publicSupport+=2;stability=Math.min(100,stability+1)});
+ if(contains(t,['lei','proibir','proibicao','legalizar','regulamentar','decreto','reforma administrativa','reforma politica']))add('Reforma legal',8,'Proposta legal registrada para implementação',()=>{gameState.laws.push(value);gameState.publicSupport+=1});
+ if(contains(t,['agricultura','agropecuaria','irrigacao','fertilizante','producao rural']))add('Agricultura',12,'Plano agrícola iniciado',()=>{gameState.industry+=1;gameState.employment+=1});
+ if(contains(t,['emprego','salario','trabalhador','trabalhista','renda']))add('Emprego e renda',12,'Programa de emprego e renda iniciado',()=>{gameState.employment+=2;gameState.publicSupport+=1});
+ if(actions.length===0){$('feedback').textContent='Não consegui identificar uma medida executável nesta ordem. Tente especificar o setor e a ação, por exemplo: “construir ferrovias”, “criar escolas técnicas” ou “assinar acordo comercial”. Nenhum recurso foi gasto.';return}
+ const total=actions.reduce((n,x)=>n+x.cost,0);
+ if(treasury<total){$('feedback').textContent='Ordem não aprovada: custo simulado de R$ '+total+' bi, mas o tesouro tem R$ '+treasury+' bi. Reduza o plano ou avance o calendário.';return}
+ treasury-=total;
+ actions.forEach(x=>{x.apply();gameState.projects.push({name:x.name,description:x.description,date:months[month-1]+' '+year,status:'Em execução'});log(x.description+' — '+country+'. Custo: R$ '+x.cost+' bi.')});
+ refresh();saveGame();
+ $('feedback').textContent='Ordem analisada: '+actions.map(x=>x.name).join(', ')+'. '+actions.length+' medida(s) aplicadas; custo total R$ '+total+' bi. Efeitos aparecem nos indicadores e no diário.';
+ $('order').value='';
+}
 $('sendOrder').onclick=sendOrder;
 async function loadCountry(code,name){$('countryInfo').innerHTML='<b>'+name+'</b><br>Buscando os últimos indicadores públicos disponíveis...';$('selectedHint').textContent='Código ISO: '+code+'. Os indicadores podem ter anos de referência diferentes.';const indicators=[['pop','SP.POP.TOTL'],['gdp','NY.GDP.MKTP.CD'],['infl','FP.CPI.TOTL.ZG']];const values={};await Promise.all(indicators.map(async ([key,id])=>{try{const response=await fetch('https://api.worldbank.org/v2/country/'+code+'/indicator/'+id+'?format=json&per_page=70');const data=await response.json();const row=(data[1]||[]).find(x=>x.value!==null);values[key]=row?{value:row.value,year:row.date}:null}catch(e){values[key]=null}}));
 const pop=values.pop?Math.round(values.pop.value).toLocaleString('pt-BR')+' pessoas':'indisponível';const gdp=values.gdp?'US$ '+(values.gdp.value/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2})+' bilhões':'indisponível';const infl=values.infl?values.infl.value.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':'indisponível';const years=[values.pop?.year,values.gdp?.year,values.infl?.year].filter(Boolean);
