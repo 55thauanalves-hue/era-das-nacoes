@@ -1,16 +1,16 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('index.html', 'utf8');
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
 if (!scripts.length) throw new Error('Nenhum script inline encontrado.');
 scripts.forEach((source, index) => new vm.Script(source, { filename: 'index.html:inline-' + index }));
 
-const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 if (duplicates.length) throw new Error('IDs HTML duplicados: ' + [...new Set(duplicates)].join(', '));
 const idSet = new Set(ids);
-const js = scripts.join('\\n');
-const refs = [...js.matchAll(/\\$\\(\\s*["']([^"']+)["']\\s*\\)/g)].map(m => m[1]);
+const js = scripts.join('\n');
+const refs = [...js.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)].map(m => m[1]);
 const missing = [...new Set(refs.filter(id => !idSet.has(id)))];
 if (missing.length) throw new Error('IDs usados no JavaScript mas ausentes no HTML: ' + missing.join(', '));
 
@@ -26,11 +26,11 @@ for (const id of ['resumeCampaignButton','beginCampaign','newCampaignButton','ne
 }
 if (!html.includes('data-area="overview"')) throw new Error('Navegação não possui retorno à visão geral.');
 if (!html.includes('id="savedCampaignSelect"') || !js.includes('localStorage.length')) throw new Error('Gerenciador de campanhas salvas incompleto.');
-if (!js.includes("campaignId") || !js.includes("activeSaveKey=activeSaveKey||campaignStorageKey()")) throw new Error('Salvamento não usa identificador independente.');
+if (!js.includes('campaignId') || !js.includes('activeSaveKey=activeSaveKey||campaignStorageKey()')) throw new Error('Salvamento não usa identificador independente.');
 if (!js.includes("addEventListener('pagehide'") || !js.includes("addEventListener('visibilitychange'")) throw new Error('Salvamento automático ao sair/ocultar a página ausente.');
 if (!html.includes('id="crisisPanel"') || !js.includes('WORLD_CRISIS_EVENTS.filter')) throw new Error('Painel de crises históricas ausente.');
 
-const eventMatch = js.match(/const WORLD_CRISIS_EVENTS=(\\[[\\s\\S]*?\\]);/);
+const eventMatch = js.match(/const WORLD_CRISIS_EVENTS=(\[[\s\S]*?\]);/);
 if (!eventMatch) throw new Error('Catálogo de crises não encontrado ou inválido.');
 const events = JSON.parse(eventMatch[1]);
 const eventIds = events.map(event => event.id);
