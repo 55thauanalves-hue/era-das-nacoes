@@ -86,6 +86,49 @@ footer{max-width:2100px;margin:auto;color:#758794}
 .setup-note{font-size:11px!important;color:#91a1aa!important}
 #newCampaignButton{margin-left:5px;font-size:11px;padding:7px 9px}
 
+
+/* Redesign: mapa limpo e módulos de gestão separados */
+:root{--bg:#09121b;--panel:#142330;--panel2:#1c3040;--line:#344b5d;--gold:#d8b875;--muted:#a9bac6}
+body{background:radial-gradient(ellipse at 50% -10%,#263d4c 0,#0d1923 55%,#080e14 100%);color:#edf3f6}
+.panel{border:1px solid #344b5c;border-radius:9px;background:linear-gradient(145deg,#1b2d3a,#101d27);box-shadow:0 8px 24px #0005;padding:14px}
+.panel h2{font-size:11px;letter-spacing:1.3px;color:#e2c887;border-bottom-color:#344b5c}
+button,select{border-radius:7px}
+.top{background:linear-gradient(180deg,#203746,#101c26);border-bottom:1px solid #927b4c}
+.topnav button{border-radius:7px}
+.layout{grid-template-columns:250px minmax(0,1fr);max-width:1800px;gap:12px}
+.right{grid-column:1/-1;display:none!important}
+.left{position:sticky;top:82px;align-self:start}
+.center{min-width:0}
+#map{height:min(70vh,720px);min-height:360px;background:#102331;border:1px solid #496173;border-radius:8px}
+.mapwrap{padding:7px;border-radius:10px;background:#0b1720;border:1px solid #344c5d}
+.leaflet-container{background:#102331!important}
+.leaflet-tile-pane{display:none}
+.leaflet-overlay-pane path{vector-effect:non-scaling-stroke}
+.leaflet-interactive{stroke-linejoin:round;transition:fill-opacity .16s ease,stroke-width .16s ease}
+.maphead{border-radius:8px;background:linear-gradient(90deg,#203746,#13232e);border:1px solid #3b5668}
+.mapfoot{padding:9px 4px}
+.area-intro{border-left:3px solid var(--gold)}
+.area-kicker{font-size:9px;letter-spacing:2px;color:#b9a16d;font-weight:800;margin-bottom:5px}
+.area-intro h2{font-size:17px;text-transform:none;letter-spacing:.2px;border:0;margin-bottom:5px}
+#areaText{font-size:12px;line-height:1.55;color:#b6c5ce}
+.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.module-grid:empty{display:none}
+.module-grid>.panel{min-width:0}
+.module-grid>.panel:first-child{grid-column:span 1}
+.orderbox{border:1px solid #786744!important;border-radius:10px}
+.orderbox textarea{border-radius:7px}
+.menu button{border-radius:7px;padding:11px}
+.menu button.active{box-shadow:inset 3px 0 var(--gold);background:#4b432f}
+@media(max-width:900px){.layout{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:700px){
+ .layout{display:flex;flex-direction:column}
+ .left{position:static;width:100%}
+ .center{width:100%}
+ .module-grid{grid-template-columns:1fr}
+ #map{height:48vh;min-height:280px}
+ .right{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -107,7 +150,7 @@ footer{max-width:2100px;margin:auto;color:#758794}
  <section class="center">
   <div class="maphead"><b>MAPA ESTRATÉGICO MUNDIAL</b><span>Clique em um território para consultar e interagir</span></div>
   <div class="mapwrap"><div id="map"></div><div class="mapfoot"><span>Mapa político mundial</span><span>Azul: neutro • Verde: comércio • Vermelho: guerra • Dourado: selecionado</span></div></div>
-  <section class="panel"><h2 id="areaTitle">Central de comando</h2><div id="areaText">Escolha uma área nos menus para visualizar as opções. Para emitir uma decisão própria, escreva uma ordem no campo abaixo.</div></section>
+  <section class="panel area-intro"><div class="area-kicker">PAINEL DE GESTÃO</div><h2 id="areaTitle">Visão geral da campanha</h2><div id="areaText">Acompanhe o país no mapa e abra uma área para administrar cada setor do Estado.</div></section><div id="moduleWorkspace" class="module-grid" aria-live="polite"></div>
   <section class="panel orderbox"><h2>SALA DE DECISÕES NACIONAIS</h2><p class="hint">Escreva com suas próprias palavras o que deseja mudar no país: leis, economia, educação, infraestrutura, diplomacia, defesa e muito mais.</p><textarea id="order" placeholder="Ex.: Criar um plano nacional de industrialização, construir ferrovias, ampliar escolas técnicas e modernizar a rede elétrica..."></textarea><button class="gold" id="sendOrder">Enviar ordem ao governo</button><p id="feedback">A ordem será registrada no diário da campanha. Os efeitos ainda são simulados nesta versão.</p></section>
  </section>
  <aside class="rail right">
@@ -151,7 +194,39 @@ const areas={
 function log(message){const p=document.createElement('p');p.textContent='• '+message;$('log').prepend(p)}
 function updateDate(){const s='1 de '+months[month-1]+' de '+year;$('date').textContent=months[month-1].slice(0,3)+' '+year;$('dateSide').textContent=s}
 function refresh(){ $('treasury').textContent='R$ '+treasury+' bi';$('stability').textContent=stability+'%';$('technology').textContent=technology+'/100';updateDate()}
-function setArea(key){const a=areas[key];$('areaTitle').textContent=a[0];$('areaText').textContent=a[1];document.querySelectorAll('[data-area]').forEach(b=>b.classList.toggle('active',b.dataset.area===key))}
+const modulePanels={};
+function collectModulePanels(){
+ const right=document.querySelector('.right');
+ if(!right)return;
+ Array.from(right.querySelectorAll(':scope > .panel')).forEach(panel=>{
+  const heading=(panel.querySelector('h2')?.textContent||'').toLowerCase();
+  let group='government';
+  if(heading.includes('inteligência')||heading.includes('país em foco'))group='government';
+  else if(heading.includes('estado da nação')||heading.includes('projetos nacionais'))group='economy';
+  else if(heading.includes('política e sociedade'))group='society';
+  else if(heading.includes('pesquisa e objetivos'))group='technology';
+  else if(heading.includes('diplomacia internacional'))group='diplomacy';
+  else if(heading.includes('comando militar'))group='military';
+  else if(heading.includes('relatório de acontecimentos'))group='government';
+  (modulePanels[group] ||= []).push(panel);
+ });
+}
+function setArea(key){
+ const a=areas[key];if(!a)return;
+ $('areaTitle').textContent=a[0];$('areaText').textContent=a[1];
+ const workspace=$('moduleWorkspace');
+ workspace.replaceChildren();
+ (modulePanels[key]||[]).forEach(panel=>workspace.appendChild(panel));
+ const isOverview=key==='overview';
+ document.querySelector('.maphead').hidden=!isOverview;
+ document.querySelector('.mapwrap').hidden=!isOverview;
+ document.querySelector('.orderbox').hidden=!isOverview;
+ document.querySelector('.area-intro').hidden=false;
+ document.querySelectorAll('[data-area]').forEach(b=>b.classList.toggle('active',b.dataset.area===key));
+ if(isOverview)setTimeout(()=>map.invalidateSize(true),100);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+collectModulePanels();
 document.querySelectorAll('[data-area]').forEach(b=>b.addEventListener('click',()=>setArea(b.dataset.area)));
 function startCampaign(){country=$('country').selectedOptions[0].textContent;iso=$('country').value;year=+$('scenario').value;campaignStartYear=year;month=1;treasury=100;stability=72;technology=35;Object.assign(gameState,{industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{}});campaign=true;$('setupScreen').hidden=true;$('scenario').disabled=true;$('campaignStatus').textContent='Você está no comando de '+country+'.';$('selectedCountry').textContent=country;$('country').disabled=true;targetCountry=country;targetIso=iso;loadGame();refresh();renderManagement();loadCountry(iso,country);log('Campanha iniciada: '+country+', ano '+year+'.');}
 $('takeControl').onclick=startCampaign;
@@ -461,7 +536,7 @@ const mapStatus=L.control({position:'topright'});
 mapStatus.onAdd=()=>{const div=L.DomUtil.create('div','map-status');div.textContent='Carregando países...';div.style.cssText='background:#101a22eF;color:#f0dfb7;padding:7px 10px;border:1px solid #647986;border-radius:3px;font:12px system-ui;';return div};
 mapStatus.addTo(map);
 function setMapStatus(message){const el=document.querySelector('.map-status');if(el)el.textContent=message}
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:18}).addTo(map);
+map.setView([18,0],2);
 function selectMapCountry(name,code){
  targetCountry=name;
  targetIso=(code&&code!=='-99'&&code!=='ATA')?code:'';
@@ -488,7 +563,7 @@ async function loadWorldCountries(){
    const data=await response.json();
    if(!data.features||!data.features.length)throw new Error('Arquivo geográfico vazio');
    const geoLayer=L.geoJSON(data,{
-    style:()=>({color:'#8da0ac',weight:1,fillColor:'#35536b',fillOpacity:.34}),
+    style:feature=>{const p=feature.properties||{};const n=String(p.ADMIN||p.NAME_EN||p.NAME||'');let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;const palette=['#526d78','#607b7d','#6c7c70','#65758a','#7a806e','#526b83'];return {color:'#9db0b7',weight:.75,fillColor:palette[h%palette.length],fillOpacity:.88};},
     onEachFeature:(feature,layer)=>{
      const p=feature.properties||{};
      const name=p.ADMIN||p.NAME_EN||p.NAME||p.name||p.NAME_LONG||p.FORMAL_EN||p.SOVEREIGNT||'Território';
@@ -515,6 +590,7 @@ loadCountryCatalog();
 $('setupCountry').value='BRA';
 loadWorldIndicators().catch(()=>log('Dados globais indisponíveis no momento; será tentada uma consulta individual por país.'));
 loadWorldCountries().then(()=>{loadCountry('BRA','Brasil');renderDiplomacy()});
+setArea('overview');
 refresh();renderManagement();renderDiplomacy();renderArmy();
 </script>
 </body>
