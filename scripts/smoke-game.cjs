@@ -84,6 +84,7 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
   d.getElementById('beginCampaign').click();
   for (let i = 0; i < 6; i++) d.getElementById('nextMonth').click();
   assert(d.getElementById('crisisList').textContent.includes('Primeira Guerra Mundial'), 'Crise histórica não foi acionada no mês correto.');
+  await wait(120); // Aguarda as consultas simuladas terminarem antes de fechar o DOM.
 
   dom.window.close();
   console.log('Smoke test aprovado: nova campanha, ordens multissetoriais, avanço mensal, salvamentos independentes, retomada e crise histórica.');
