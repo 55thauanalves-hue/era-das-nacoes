@@ -181,13 +181,13 @@ button,select{border-radius:7px}
    <div class="stat"><span>Tesouro</span><b id="treasury">Cr$ 100 bi</b></div><div class="stat"><span>PIB</span><b id="gdp">—</b></div><div class="stat"><span>População</span><b id="population">—</b></div><div class="stat"><span>Estabilidade</span><b id="stability">72%</b></div><div class="stat"><span>Inflação</span><b id="inflation">—</b></div><div class="stat"><span>Tecnologia</span><b id="technology">35/100</b></div>
   </div><p class="hint">Os dados econômicos externos são obtidos das fontes indicadas no painel de informações. Tesouro, estabilidade e tecnologia são valores iniciais de simulação.</p></section>
   <section class="panel"><h2>CENTRAL DE COMANDO</h2><div class="menu"><button data-area="overview">🌐 Visão geral</button><button data-area="government">🏛 Governo</button><button data-area="economy">🏭 Economia</button><button data-area="society">🎓 Sociedade</button><button data-area="diplomacy">🤝 Diplomacia</button><button data-area="military">⚔ Defesa</button><button data-area="technology">🔬 Pesquisa</button></div></section>
-  <section class="panel"><h2>Calendário</h2><p style="margin:0 0 8px">Data: <span id="dateSide">1 de janeiro de 2026</span></p><div class="calendar"><button class="gold" id="nextMonth">Avançar mês</button><button id="auto">Automático: não</button></div></section>
+  <section class="panel"><h2>Calendário</h2><p style="margin:0 0 8px">Data: <span id="dateSide">1 de janeiro de 2026</span></p><div class="calendar"><button class="gold" id="nextMonth">Avançar mês</button><button id="advanceSixMonths">+ 6 meses</button><button id="auto">Automático: não</button></div></section>
  </aside>
  <section class="center">
   <div class="maphead"><b>MAPA ESTRATÉGICO MUNDIAL</b><span>Clique em um território para consultar e interagir</span></div>
   <div class="mapwrap"><div id="map"></div><div class="mapfoot"><span>Mapa político mundial</span><span>Azul: neutro • Verde: comércio • Vermelho: guerra • Dourado: selecionado</span></div></div>
   <section class="panel area-intro"><div class="area-kicker">PAINEL DE GESTÃO</div><h2 id="areaTitle">Visão geral da campanha</h2><div id="areaText">Acompanhe o país no mapa e abra uma área para administrar cada setor do Estado.</div></section><div id="moduleWorkspace" class="module-grid" aria-live="polite"></div>
-  <section class="panel orderbox"><h2>SALA DE DECISÕES NACIONAIS</h2><p class="hint">Escreva com suas próprias palavras o que deseja mudar no país: leis, economia, educação, infraestrutura, diplomacia, defesa e muito mais.</p><textarea id="order" placeholder="Ex.: Criar um plano nacional de industrialização, construir ferrovias, ampliar escolas técnicas e modernizar a rede elétrica..."></textarea><div class="order-actions"><button type="button" id="suggestAction">✨ Sugerir ação</button><button type="button" id="insertSuggestion" disabled>Inserir no campo</button></div><div id="suggestionPanel" class="suggestion-panel" hidden aria-live="polite"></div><button class="gold" id="sendOrder">Enviar ordem ao governo</button><p id="feedback">A ordem será registrada no diário da campanha. Os efeitos ainda são simulados nesta versão.</p></section>
+  <section class="panel orderbox"><h2>SALA DE DECISÕES NACIONAIS</h2><p class="hint">Escreva com suas próprias palavras o que deseja mudar no país: leis, economia, educação, infraestrutura, diplomacia, defesa e muito mais.</p><textarea id="order" placeholder="Ex.: Criar um plano nacional de industrialização, construir ferrovias, ampliar escolas técnicas e modernizar a rede elétrica..."></textarea><div class="order-actions"><button type="button" id="suggestAction">✨ Sugerir ação na caixa</button></div><div id="suggestionPanel" class="suggestion-panel" hidden aria-live="polite"></div><button class="gold" id="sendOrder">Enviar ordem ao governo</button><p id="feedback">A ordem será registrada no diário da campanha. Os efeitos ainda são simulados nesta versão.</p></section>
   <section class="panel crisis-panel" id="crisisPanel"><h2>CRISES E ACONTECIMENTOS MUNDIAIS</h2><p class="hint" id="crisisSummary">Acompanhamento da linha histórica mundial.</p><div id="crisisList" class="log">As crises históricas aparecerão conforme o calendário da campanha avançar.</div></section>
  </section>
  <aside class="rail right">
@@ -297,7 +297,7 @@ function startCampaign(){
  Object.keys(gameState).forEach(key=>delete gameState[key]);
  Object.assign(gameState,{industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,agriculture:0,energy:0,housing:0,culture:0,security:0,environment:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{},triggeredCrises:WORLD_CRISIS_EVENTS.filter(event=>event.year<year).map(event=>event.id)});
  campaign=true;$('setupScreen').hidden=true;$('scenario').disabled=true;$('campaignStatus').textContent='Nova campanha: '+country+' • '+year+'.';$('selectedCountry').textContent=country;$('country').disabled=true;$('takeControl').disabled=true;$('takeControl').textContent='Governo assumido';targetCountry=country;targetIso=iso;
- $('log').replaceChildren();currentSuggestion=null;suggestionChoices=[];$('suggestionPanel').hidden=true;$('insertSuggestion').disabled=true;
+ $('log').replaceChildren();currentSuggestion=null;suggestionChoices=[];$('suggestionPanel').hidden=true;
  refresh();renderManagement();renderArmy();renderDiplomacy();loadCountry(iso,country,year);renderWorldCrises();processWorldCrises();log('Nova campanha iniciada: '+country+', ano '+year+'. O salvamento é independente das demais campanhas.');saveGame();refreshSavedCampaignList();
 }
 $('takeControl').onclick=startCampaign;$('takeControl').onclick=startCampaign;
@@ -351,6 +351,7 @@ function applyProjectEffect(project){
   case 'Reforma institucional':gameState.laws.push(project.directive||'Reforma institucional');gameState.publicSupport+=1;break;
  }
 }
+function advanceMonths(count){if(!campaign){$('feedback').textContent='Assuma o governo antes de avançar o calendário.';return}const total=Math.max(1,Math.min(24,Math.floor(Number(count)||1)));for(let i=0;i<total;i++)nextMonth();$('feedback').textContent='Calendário avançado em '+total+' meses. Pesquisas e projetos receberam o progresso correspondente.';}
 function nextMonth(){
  if(!campaign){$('feedback').textContent='Assuma o governo antes de avançar o calendário.';return}
  month++;if(month>12){month=1;year++;loadCountry(iso,country,year)}
@@ -366,7 +367,7 @@ function nextMonth(){
  if(gameState.health>0)stability=Math.min(100,stability+1);
  if(gameState.security>=5)stability=Math.min(100,stability+1);
  if(gameState.culture>=5)gameState.publicSupport=Math.min(100,gameState.publicSupport+1);
- if(gameState.publicSupport<0)stability=Math.max(0,stability-1); if(gameState.research!=='Nenhuma'&&gameState.researchProgress<100){gameState.researchProgress=Math.min(100,gameState.researchProgress+Math.max(2,gameState.science));if(gameState.researchProgress===100){technology=Math.min(100,technology+5);log('Pesquisa concluída: '+gameState.research+'. Tecnologia nacional +5.')}}
+ if(gameState.publicSupport<0)stability=Math.max(0,stability-1); if(gameState.research!=='Nenhuma'&&gameState.researchProgress<100){gameState.researchProgress=Math.min(100,gameState.researchProgress+Math.max(10,gameState.science*2));if(gameState.researchProgress===100){technology=Math.min(100,technology+5);log('Pesquisa concluída: '+gameState.research+'. Tecnologia nacional +5.')}}
  if(gameState.projects.some(p=>p.status==='Em execução')&&treasury<15)stability=Math.max(0,stability-1);
  processWorldCrises();
  if(month===1){gameState.economicGrowth=Math.max(-5,Math.min(12,(growth/12)+(Math.random()*1.2-.3)));gameState.inflation=Math.max(0,gameState.inflation+(treasury<10?0.8:-0.15)+(gameState.industry>5?-0.1:0));}
@@ -374,7 +375,8 @@ function nextMonth(){
  log('Relatório mensal: receita '+budgetText(income)+', despesas '+budgetText(upkeep)+', saldo '+budgetText(income-upkeep)+'. Projetos ativos: '+gameState.projects.filter(p=>p.status==='Em execução').length+'.');
 }
 $('nextMonth').onclick=nextMonth;
-$('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}else{timer=setInterval(nextMonth,5000);$('auto').textContent='Automático: sim'}};
+$('advanceSixMonths').onclick=()=>advanceMonths(6);
+$('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}else{timer=setInterval(nextMonth,1500);$('auto').textContent='Automático: sim'}};
 const gameState={industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,agriculture:0,energy:0,housing:0,culture:0,security:0,environment:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{},triggeredCrises:[]};
 function campaignStorageKey(){return 'eraNation_campaign_'+iso+'_'+campaignStartYear+'_'+campaignId}
 function saveGame(){
@@ -510,7 +512,7 @@ function generateActionSuggestions(){
  options.sort((a,b)=>b.score-a.score);
  suggestionChoices=options;
  suggestionIndex=0;
- if(!options.length){$('suggestionPanel').hidden=false;$('suggestionPanel').textContent='Não há uma sugestão de projeto disponível dentro do tesouro atual. Revise o orçamento ou conclua projetos em andamento.';$('insertSuggestion').disabled=true;currentSuggestion=null;return}
+ if(!options.length){$('suggestionPanel').hidden=false;$('suggestionPanel').textContent='Não há uma sugestão de projeto disponível dentro do tesouro atual. Revise o orçamento ou conclua projetos em andamento.';currentSuggestion=null;return}
  showNextActionSuggestion();
 }
 function showNextActionSuggestion(){
@@ -518,23 +520,18 @@ function showNextActionSuggestion(){
  const option=suggestionChoices[suggestionIndex%suggestionChoices.length];
  suggestionIndex++;
  currentSuggestion=option;
+ $('order').value=option.text;
+ $('order').focus();
  const panel=$('suggestionPanel');
  panel.hidden=false;
  panel.replaceChildren();
  const title=document.createElement('strong');title.textContent=option.name+' • custo estimado '+budgetText(option.cost);
  const body=document.createElement('div');body.textContent=option.text;
- const note=document.createElement('small');note.textContent=option.reason+' País: '+country+' • Ano: '+year+' • Tesouro disponível: '+budgetText(treasury)+'. Sugestão local baseada nos dados disponíveis; não é uma previsão garantida.';
+ const note=document.createElement('small');note.textContent=option.reason+' País: '+country+' • Ano: '+year+' • Tesouro disponível: '+budgetText(treasury)+'. A sugestão já foi colocada na caixa; revise e envie quando quiser.';
  panel.append(title,body,note);
- $('insertSuggestion').disabled=false;
+ $('feedback').textContent='Sugestão pronta na caixa de ordens. Basta tocar em “Enviar ordem ao governo” para executar.';
 }
 $('suggestAction').onclick=generateActionSuggestions;
-$('insertSuggestion').onclick=()=>{
- if(!currentSuggestion)return;
- $('order').value=currentSuggestion.text;
- $('order').focus();
- $('feedback').textContent='Sugestão inserida no campo de ordens. Revise ou edite o texto e clique em “Enviar ordem ao governo” quando quiser executar.';
-};
-
 $('sendOrder').onclick=sendOrder;
 function renderArmy(){
  $('armyDivisions').textContent=gameState.divisions||0;
