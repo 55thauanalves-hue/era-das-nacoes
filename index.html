@@ -296,6 +296,25 @@ $('beginCampaign').onclick=()=>{
 };
 $('country').onchange=e=>{if(campaign)return;iso=e.target.value;country=e.target.selectedOptions[0].textContent;targetCountry=country;targetIso=iso;$('selectedCountry').textContent=country;loadCountry(iso,country,year)};
 $('scenario').onchange=e=>{year=+e.target.value;month=1;refresh();if(iso)loadCountry(iso,country,year);saveGame()};
+function applyProjectEffect(project){
+ switch(project.name){
+  case 'Industrialização':gameState.industry+=2;technology=Math.min(100,technology+2);gameState.employment+=1;break;
+  case 'Infraestrutura':gameState.infrastructure+=2;gameState.employment+=1;break;
+  case 'Educação':gameState.education+=2;gameState.publicSupport+=1;break;
+  case 'Saúde pública':gameState.health+=2;gameState.publicSupport+=1;break;
+  case 'Defesa':gameState.military+=2;break;
+  case 'Diplomacia':gameState.diplomacy+=2;break;
+  case 'Ciência e tecnologia':gameState.science+=2;technology=Math.min(100,technology+3);break;
+  case 'Habitação':gameState.housing+=2;gameState.publicSupport+=2;break;
+  case 'Agricultura':gameState.agriculture+=2;gameState.employment+=1;break;
+  case 'Energia e recursos':gameState.energy+=2;gameState.infrastructure+=1;gameState.employment+=1;break;
+  case 'Cultura e patrimônio':gameState.culture+=2;gameState.publicSupport+=1;break;
+  case 'Segurança pública':gameState.security+=2;break;
+  case 'Meio ambiente e água':gameState.environment+=2;gameState.health+=1;gameState.infrastructure+=1;break;
+  case 'Emprego e renda':gameState.employment+=2;gameState.publicSupport+=1;break;
+  case 'Reforma institucional':gameState.laws.push(project.directive||'Reforma institucional');gameState.publicSupport+=1;break;
+ }
+}
 function nextMonth(){
  if(!campaign){$('feedback').textContent='Assuma o governo antes de avançar o calendário.';return}
  month++;if(month>12){month=1;year++;loadCountry(iso,country,year)}
@@ -303,7 +322,7 @@ function nextMonth(){
  const income=Math.max(0,Math.round(baseIncome*(gameState.taxRate/20)*10)/10);
  const upkeep=Math.floor(gameState.military/4)+Math.floor(gameState.infrastructure/5)+Math.floor(gameState.security/5)+(gameState.wars.length*3);
  treasury+=income-upkeep;
- gameState.projects.forEach(p=>{if(p.progress<100){p.progress=Math.min(100,p.progress+p.speed);if(p.progress===100){p.status='Concluído';log('Projeto concluído: '+p.name+'.')}}});
+ gameState.projects.forEach(p=>{if(p.progress<100){p.progress=Math.min(100,p.progress+p.speed);if(p.progress===100){p.status='Concluído';if(!p.effectsApplied){applyProjectEffect(p);p.effectsApplied=true}log('Projeto concluído: '+p.name+'. Seus efeitos foram incorporados aos indicadores nacionais.')}}});
  const growth=gameState.industry+gameState.infrastructure+gameState.employment+gameState.agriculture+gameState.energy;
  gameState.wars.forEach(enemy=>{const progress=gameState.warProgress[enemy]||0;const power=Math.max(1,gameState.divisions*gameState.readiness/100+gameState.military);const delta=Math.max(1,Math.min(5,Math.round(power/12)));gameState.warProgress[enemy]=Math.min(100,progress+delta);if(gameState.warProgress[enemy]>=100){log('Vitória militar simulada: as forças nacionais alcançaram superioridade contra '+enemy+'. Um tratado de paz pode ser negociado.');gameState.warProgress[enemy]=100;}});
 
@@ -329,7 +348,7 @@ function sanitizeCampaignState(saved){
  data.laws=data.laws.filter(item=>typeof item==='string').slice(-200);
  data.tradePartners=[...new Set(data.tradePartners.filter(item=>typeof item==='string'))];
  data.wars=[...new Set(data.wars.filter(item=>typeof item==='string'))];
- data.projects=data.projects.filter(item=>item&&typeof item==='object').map(item=>({name:String(item.name||'Projeto nacional').slice(0,100),progress:Math.max(0,Math.min(100,Number(item.progress)||0)),speed:Math.max(1,Math.min(100,Number(item.speed)||5)),status:item.status==='Concluído'||Number(item.progress)>=100?'Concluído':'Em execução',cost:Math.max(0,Number(item.cost)||0),created:String(item.created||'Data não registrada')}));
+ data.projects=data.projects.filter(item=>item&&typeof item==='object').map(item=>({name:String(item.name||'Projeto nacional').slice(0,100),progress:Math.max(0,Math.min(100,Number(item.progress)||0)),speed:Math.max(1,Math.min(100,Number(item.speed)||5)),status:item.status==='Concluído'||Number(item.progress)>=100?'Concluído':'Em execução',cost:Math.max(0,Number(item.cost)||0),created:String(item.created||'Data não registrada'),directive:String(item.directive||'').slice(0,500),effectsApplied:item.effectsApplied!==false}));
  if(!data.relations||typeof data.relations!=='object'||Array.isArray(data.relations))data.relations={};
  if(!data.warProgress||typeof data.warProgress!=='object'||Array.isArray(data.warProgress))data.warProgress={};
  data.warProgress=Object.fromEntries(Object.entries(data.warProgress).filter(([key,value])=>typeof key==='string'&&Number.isFinite(Number(value))).map(([key,value])=>[key,Math.max(0,Math.min(100,Number(value)))]));
@@ -388,9 +407,9 @@ function sendOrder(){
  const total=matched.reduce((a,r)=>a+r.cost,0);
  if(treasury<total){$('feedback').textContent='Conselho de Simulação: '+intentSummary+' Plano recusado. Custo estimado R$ '+total+' bi; tesouro disponível R$ '+treasury+' bi. Divida a ordem em etapas. Nenhum recurso foi gasto.';log('Plano recusado por falta de orçamento: '+value);return}
  treasury-=total;
- matched.forEach(r=>{r.apply();gameState.projects.push({name:r.name,progress:0,speed:r.speed,status:'Em execução',cost:r.cost,created:months[month-1]+' de '+year});log(r.name+' aprovado. R$ '+r.cost+' bi comprometidos; prazo de execução simulado.')});
+ matched.forEach(r=>{gameState.projects.push({name:r.name,progress:0,speed:r.speed,status:'Em execução',cost:r.cost,created:months[month-1]+' de '+year,directive:value.slice(0,500),effectsApplied:false});log(r.name+' aprovado. R$ '+r.cost+' bi comprometidos; os efeitos serão aplicados quando o projeto for concluído.')});
  refresh();renderManagement();saveGame();
- $('feedback').textContent='Relatório da IA de Simulação: '+intentSummary+' Custo total R$ '+total+' bi. Efeitos iniciais aplicados ao Estado; projetos avançam mensalmente. Motor local gratuito, sem API paga.';
+ $('feedback').textContent='Relatório da IA de Simulação: '+intentSummary+' Custo total R$ '+total+' bi. Projetos registrados; os efeitos serão aplicados ao serem concluídos. Motor local gratuito, sem API paga.';
  $('order').value='';
 }
 $('sendOrder').onclick=sendOrder;
