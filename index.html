@@ -230,10 +230,12 @@ function processWorldCrises(){
 }
 function renderWorldCrises(){
  const list=$('crisisList'),summary=$('crisisSummary');if(!list||!summary)return;
- const occurred=WORLD_CRISIS_EVENTS.filter(event=>gameState.triggeredCrises?.includes(event.id)).slice(-4).reverse();
+ const past=WORLD_CRISIS_EVENTS.filter(event=>event.year<campaignStartYear).slice(-4).reverse();
+ const occurred=WORLD_CRISIS_EVENTS.filter(event=>event.year>=campaignStartYear&&gameState.triggeredCrises?.includes(event.id)).slice(-4).reverse();
  const upcoming=WORLD_CRISIS_EVENTS.filter(event=>event.year>year||(event.year===year&&event.month>=month&&!gameState.triggeredCrises?.includes(event.id))).slice(0,5);
  const rows=[];
- if(occurred.length)rows.push('<div class="item"><b>Crises já registradas nesta campanha</b></div>'+occurred.map(event=>'<div class="item"><b>'+event.title+'</b><br><small>'+event.month+'/'+event.year+' • Evento histórico real</small><br>'+event.detail+'</div>').join(''));
+ if(past.length)rows.push('<div class="item"><b>Contexto histórico anterior à campanha</b></div>'+past.map(event=>'<div class="item"><b>'+event.title+'</b><br><small>'+event.month+'/'+event.year+' • Evento histórico real</small><br>'+event.detail+'</div>').join(''));
+ if(occurred.length)rows.push('<div class="item"><b>Crises registradas nesta campanha</b></div>'+occurred.map(event=>'<div class="item"><b>'+event.title+'</b><br><small>'+event.month+'/'+event.year+' • Impactos simulados aplicados</small><br>'+event.detail+'</div>').join(''));
  if(upcoming.length)rows.push('<div class="item"><b>Próximos marcos históricos</b></div>'+upcoming.map(event=>'<div class="item"><b>'+event.title+'</b><br><small>'+event.month+'/'+event.year+' • Impactos simulados no calendário</small><br>'+event.detail+'</div>').join(''));
  if(!rows.length)rows.push('<div class="item">Não há crises históricas cadastradas para o período futuro desta campanha.</div>');
  summary.textContent='Os eventos são históricos; os efeitos numéricos são uma simulação de jogo.';
