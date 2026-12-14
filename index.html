@@ -309,6 +309,8 @@ function nextMonth(){
 
  if(gameState.education>0){technology=Math.min(100,technology+1);stability=Math.min(100,stability+1)}
  if(gameState.health>0)stability=Math.min(100,stability+1);
+ if(gameState.security>=5)stability=Math.min(100,stability+1);
+ if(gameState.culture>=5)gameState.publicSupport=Math.min(100,gameState.publicSupport+1);
  if(gameState.publicSupport<0)stability=Math.max(0,stability-1); if(gameState.research!=='Nenhuma'&&gameState.researchProgress<100){gameState.researchProgress=Math.min(100,gameState.researchProgress+Math.max(2,gameState.science));if(gameState.researchProgress===100){technology=Math.min(100,technology+5);log('Pesquisa concluída: '+gameState.research+'. Tecnologia nacional +5.')}}
  if(gameState.projects.some(p=>p.status==='Em execução')&&treasury<15)stability=Math.max(0,stability-1);
  if(month===1){gameState.economicGrowth=Math.max(-5,Math.min(12,(growth/12)+(Math.random()*1.2-.3)));gameState.inflation=Math.max(0,gameState.inflation+(treasury<10?0.8:-0.15)+(gameState.industry>5?-0.1:0));}
@@ -371,11 +373,11 @@ function sendOrder(){
   {name:'Defesa',words:['exercito','marinha','aeronautica','forcas armadas','defesa nacional','equipamento militar','industria de defesa','quartel','militar','militares','rearmamento'],cost:20,speed:9,apply:()=>{gameState.military+=2}},
   {name:'Diplomacia',words:['diplomacia','acordo','acordos','tratado','tratados','alianca','aliancas','embaixada','embaixadas','cooperacao','comercio exterior','exportacao','exportacoes','importacao','importacoes','negociacao','negociacoes'],cost:8,speed:6,apply:()=>{gameState.diplomacy+=2}},
   {name:'Ciência e tecnologia',words:['pesquisa','pesquisas','ciencia','cientifico','tecnologia','tecnologico','laboratorio','laboratorios','inovacao','inteligencia artificial','energia nuclear','energia solar','energia eolica','bateria','baterias','robotica','satelite','espacial'],cost:16,speed:8,apply:()=>{gameState.science+=2;technology=Math.min(100,technology+3)}},
-  {name:'Habitação',words:['moradia','moradias','habitacao','habitacoes','casas populares','habitacao popular','apartamentos populares','conjunto habitacional'],cost:15,speed:7,apply:()=>{gameState.housing+=2;gameState.housing+=2;gameState.publicSupport+=2}},
+  {name:'Habitação',words:['moradia','moradias','habitacao','habitacoes','casas populares','habitacao popular','apartamentos populares','conjunto habitacional'],cost:15,speed:7,apply:()=>{gameState.housing+=2;gameState.publicSupport+=2}},
   {name:'Agricultura',words:['agricultura','agropecuaria','irrigacao','fertilizante','fertilizantes','producao rural','agronegocio','pecuaria','rural','sementes','reforma agraria','agricultor','safra'],cost:12,speed:7,apply:()=>{gameState.agriculture+=2;gameState.employment+=1}},
   {name:'Energia e recursos',words:['energia','eletricidade','petroleo','gas natural','mineracao','minerio','combustivel','biocombustivel','hidreletrica','usina','solar','eolica','nuclear','bateria','baterias'],cost:18,speed:8,apply:()=>{gameState.energy+=2;gameState.infrastructure+=1;gameState.employment+=1}},
   {name:'Cultura e patrimônio',words:['cultura','cultural','museu','museus','patrimonio historico','biblioteca','bibliotecas','artes','cinema nacional','preservacao historica'],cost:9,speed:6,apply:()=>{gameState.culture+=2;gameState.publicSupport+=1}},
-  {name:'Segurança pública',words:['seguranca publica','policia','policiamento','bombeiros','defesa civil','combate ao crime','seguranca interna'],cost:13,speed:7,apply:()=>{gameState.security+=2;gameState.stabilityBonus=(gameState.stabilityBonus||0)+1}},
+  {name:'Segurança pública',words:['seguranca publica','policia','policiamento','bombeiros','defesa civil','combate ao crime','seguranca interna'],cost:13,speed:7,apply:()=>{gameState.security+=2}},
   {name:'Meio ambiente e água',words:['meio ambiente','ambiental','reflorestamento','desmatamento','conservacao','recursos hidricos','bacias hidrograficas','preservacao ambiental','poluicao','tratamento de agua'],cost:12,speed:7,apply:()=>{gameState.environment+=2;gameState.health+=1;gameState.infrastructure+=1}},
   {name:'Emprego e renda',words:['emprego','empregos','salario','salarios','trabalhador','trabalhadores','trabalhista','renda','qualificacao profissional'],cost:12,speed:7,apply:()=>{gameState.employment+=2;gameState.publicSupport+=1}},
   {name:'Reforma institucional',words:['lei','leis','proibir','proibicao','legalizar','regulamentar','regulamentacao','decreto','decretos','reforma administrativa','reforma politica','constituicao','ministerio','ministerios'],cost:8,speed:5,apply:()=>{gameState.laws.push(value);gameState.publicSupport+=1}}
@@ -431,8 +433,8 @@ function renderManagement(){
  Object.entries(ids).forEach(([id,key])=>{const el=$(id);if(el)el.textContent=gameState[key]||0});
  const active=gameState.projects.filter(p=>p.status==='Em execução');
  $('projectList').innerHTML=gameState.projects.length?gameState.projects.slice().reverse().map(p=>'<div class="item"><b>'+p.name+'</b> — '+p.status+'<div class="progress"><i style="width:'+(p.progress||0)+'%"></i></div><small>'+(p.progress||0)+'% concluído • R$ '+(p.cost||0)+' bi</small></div>').join(''):'Nenhum projeto iniciado.';
- $('economyReport').textContent='Crescimento econômico estimado: '+(gameState.economicGrowth||0).toFixed(1)+'% • Inflação simulada: '+(gameState.inflation||0).toFixed(1)+'% • Receita mensal base: R$ 2 bi. Valores fictícios da simulação.';
- $('politicsReport').textContent='Apoio popular: '+gameState.publicSupport+' • Estabilidade: '+stability+'% • Leis registradas: '+gameState.laws.length+'. Grandes reformas podem gerar apoio ou resistência.';
+ $('economyReport').textContent='Crescimento estimado: '+(gameState.economicGrowth||0).toFixed(1)+'% • Inflação: '+(gameState.inflation||0).toFixed(1)+'% • Agricultura: '+gameState.agriculture+' • Energia: '+gameState.energy+'. Receita e despesas são simuladas, não dados oficiais.';
+ $('politicsReport').textContent='Apoio popular: '+gameState.publicSupport+' • Estabilidade: '+stability+'% • Habitação: '+gameState.housing+' • Cultura: '+gameState.culture+' • Segurança: '+gameState.security+' • Meio ambiente: '+gameState.environment+' • Leis: '+gameState.laws.length+'.';
  $('researchReport').textContent='Pesquisa atual: '+gameState.research+' • Progresso: '+gameState.researchProgress+'% • Projetos em execução: '+active.length;
  $('researchProgress').style.width=gameState.researchProgress+'%';renderDiplomacy();renderArmy();
 }
