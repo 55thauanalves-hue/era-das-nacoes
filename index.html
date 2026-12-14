@@ -72,13 +72,28 @@ footer{max-width:2100px;margin:auto;color:#758794}
 @media(max-width:1050px){.layout{grid-template-columns:220px minmax(280px,1fr)}.right{grid-column:1/-1}.topnav{justify-content:flex-start}}
 @media(max-width:700px){.top{position:relative;gap:8px;padding:10px}.brand{font-size:17px}.topnav{overflow-x:auto;width:100%;padding-bottom:3px}.topnav button{font-size:11px;padding:8px 10px}.topinfo{width:100%;justify-content:space-between}.layout{display:flex;flex-direction:column;padding:6px}.center{order:0;width:100%}.left{order:1;width:100%}.right{order:2;width:100%;display:flex}#map{height:52vh;min-height:300px;max-height:560px}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.maphead{font-size:9px}.mapfoot{font-size:9px}}
 
+
+/* Tela de início de campanha */
+#setupScreen{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 20%,#344b5b 0%,#101820 68%);overflow:auto}
+#setupScreen[hidden]{display:none}
+.setup-card{width:min(620px,100%);background:linear-gradient(145deg,#263b49,#17232c);border:1px solid #9a7b42;border-radius:8px;padding:clamp(18px,4vw,32px);box-shadow:0 18px 70px #000b}
+.setup-kicker{color:#d7b56d;font-size:11px;letter-spacing:2px;font-weight:800}
+.setup-card h1{font-size:clamp(25px,5vw,38px);margin:8px 0;color:#f3e5c4}
+.setup-card p{color:#bdc9d0;line-height:1.55}
+.setup-field{display:block;margin:18px 0 6px;color:#e5d4ad;font-weight:700}
+.setup-card select,.setup-card input{width:100%;padding:13px;background:#101b23;border:1px solid #657987;border-radius:5px;color:#fff;font-size:16px}
+.setup-start{width:100%;margin-top:22px;padding:15px!important;font-size:16px!important}
+.setup-note{font-size:11px!important;color:#91a1aa!important}
+#newCampaignButton{margin-left:5px;font-size:11px;padding:7px 9px}
+
 </style>
 </head>
 <body>
+<section id="setupScreen" aria-label="Nova campanha"><div class="setup-card"><div class="setup-kicker">ERA DAS NAÇÕES • GRANDE ESTRATÉGIA</div><h1>Escreva a história das nações</h1><p>Escolha qualquer país disponível e o ano em que sua campanha vai começar.</p><label class="setup-field" for="setupCountry">País que você vai controlar</label><select id="setupCountry"><option value="BRA">Brasil</option><option value="USA">Estados Unidos</option><option value="CHN">China</option><option value="RUS">Rússia</option><option value="IND">Índia</option><option value="GBR">Reino Unido</option><option value="FRA">França</option><option value="DEU">Alemanha</option><option value="JPN">Japão</option></select><label class="setup-field" for="setupYear">Ano de início</label><input id="setupYear" type="number" min="1000" max="2100" step="1" value="2026"><button class="gold setup-start" id="beginCampaign">COMEÇAR NOVA CAMPANHA</button><p class="setup-note">Suas campanhas ficam salvas neste navegador. Escolher outro país ou ano cria uma campanha separada.</p></div></section>
 <header class="top">
  <div class="brand">🌍 ERA DAS NAÇÕES<small>GRANDE ESTRATÉGIA • SIMULADOR GEOPOLÍTICO</small></div>
  <nav class="topnav"><button data-area="government">Governo</button><button data-area="economy">Economia</button><button data-area="society">Sociedade</button><button data-area="diplomacy">Diplomacia</button><button data-area="military">Militar</button><button data-area="technology">Tecnologia</button></nav>
- <div class="topinfo"><span id="date">1 jan 2026</span><select id="scenario" aria-label="Cenário"><option value="2026">2026</option><option value="2000">2000</option><option value="1991">1991</option><option value="1960">1960</option><option value="1945">1945</option><option value="1939">1939</option><option value="1914">1914</option><option value="1815">1815</option><option value="1800">1800</option></select></div>
+ <div class="topinfo"><span id="date">1 jan 2026</span><button id="newCampaignButton" type="button">Nova campanha</button><select id="scenario" aria-label="Cenário"><option value="2026">2026</option><option value="2000">2000</option><option value="1991">1991</option><option value="1960">1960</option><option value="1945">1945</option><option value="1939">1939</option><option value="1914">1914</option><option value="1815">1815</option><option value="1800">1800</option></select></div>
 </header>
 <main class="layout">
  <aside class="rail left">
@@ -123,7 +138,7 @@ footer{max-width:2100px;margin:auto;color:#758794}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'"></script>
 <script>
 const $=id=>document.getElementById(id);
-let country='Brasil',iso='BRA',targetCountry='Brasil',targetIso='BRA',year=2026,month=1,treasury=100,stability=72,technology=35,timer=null,campaign=false;
+let country='Brasil',iso='BRA',targetCountry='Brasil',targetIso='BRA',year=2026,campaignStartYear=2026,month=1,treasury=100,stability=72,technology=35,timer=null,campaign=false;
 const months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const areas={
  government:['Governo e instituições','Administre o Estado, organize ministérios, proponha reformas e defina as prioridades nacionais.'],
@@ -138,8 +153,30 @@ function updateDate(){const s='1 de '+months[month-1]+' de '+year;$('date').text
 function refresh(){ $('treasury').textContent='R$ '+treasury+' bi';$('stability').textContent=stability+'%';$('technology').textContent=technology+'/100';updateDate()}
 function setArea(key){const a=areas[key];$('areaTitle').textContent=a[0];$('areaText').textContent=a[1];document.querySelectorAll('[data-area]').forEach(b=>b.classList.toggle('active',b.dataset.area===key))}
 document.querySelectorAll('[data-area]').forEach(b=>b.addEventListener('click',()=>setArea(b.dataset.area)));
-function startCampaign(){country=$('country').selectedOptions[0].textContent;iso=$('country').value;year=+$('scenario').value;month=1;treasury=100;stability=72;technology=35;Object.assign(gameState,{industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{}});campaign=true;$('scenario').disabled=true;$('campaignStatus').textContent='Você está no comando de '+country+'.';$('selectedCountry').textContent=country;$('country').disabled=true;targetCountry=country;targetIso=iso;loadGame();refresh();renderManagement();loadCountry(iso,country);log('Campanha iniciada: '+country+', ano '+year+'.');}
+function startCampaign(){country=$('country').selectedOptions[0].textContent;iso=$('country').value;year=+$('scenario').value;campaignStartYear=year;month=1;treasury=100;stability=72;technology=35;Object.assign(gameState,{industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{}});campaign=true;$('setupScreen').hidden=true;$('scenario').disabled=true;$('campaignStatus').textContent='Você está no comando de '+country+'.';$('selectedCountry').textContent=country;$('country').disabled=true;targetCountry=country;targetIso=iso;loadGame();refresh();renderManagement();loadCountry(iso,country);log('Campanha iniciada: '+country+', ano '+year+'.');}
 $('takeControl').onclick=startCampaign;
+function showCampaignSetup(){
+ if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}
+ $('setupCountry').value=iso;
+ $('setupYear').value=String(campaign?campaignStartYear:year);
+ $('setupScreen').hidden=false;
+}
+$('newCampaignButton').onclick=showCampaignSetup;
+$('beginCampaign').onclick=()=>{
+ const selectedYear=Number($('setupYear').value);
+ if(!Number.isInteger(selectedYear)||selectedYear<1000||selectedYear>2100){$('setupYear').setCustomValidity('Escolha um ano entre 1000 e 2100.');$('setupYear').reportValidity();return}
+ $('setupYear').setCustomValidity('');
+ $('country').value=$('setupCountry').value;
+ $('scenario').disabled=false;
+ let option=Array.from($('scenario').options).find(item=>Number(item.value)===selectedYear);
+ if(!option){option=document.createElement('option');option.value=String(selectedYear);option.textContent=String(selectedYear);$('scenario').appendChild(option)}
+ $('scenario').value=String(selectedYear);
+ $('country').disabled=false;
+ const previousCampaign=campaign;
+ campaign=false;
+ startCampaign();
+ if(previousCampaign)log('Nova campanha aberta. O salvamento anterior foi preservado.');
+};
 $('country').onchange=e=>{if(campaign)return;iso=e.target.value;country=e.target.selectedOptions[0].textContent;targetCountry=country;targetIso=iso;$('selectedCountry').textContent=country;loadCountry(iso,country)};
 $('scenario').onchange=e=>{year=+e.target.value;month=1;refresh()};
 function nextMonth(){
@@ -164,8 +201,8 @@ function nextMonth(){
 $('nextMonth').onclick=nextMonth;
 $('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}else{timer=setInterval(nextMonth,5000);$('auto').textContent='Automático: sim'}};
 const gameState={industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{}};
-function saveGame(){try{localStorage.setItem('eraNation_campaign_'+iso,JSON.stringify({country,iso,year,month,treasury,stability,technology,gameState}))}catch(e){}}
-function loadGame(){try{const v=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso)||'null');if(v){country=v.country||country;year=v.year||year;month=v.month||1;treasury=v.treasury??100;stability=v.stability??72;technology=v.technology??35;Object.assign(gameState,v.gameState||{});gameState.divisions??=10;gameState.manpower??=500;gameState.readiness??=75;gameState.warProgress??={};$('scenario').value=String(year);refresh();renderManagement()}}catch(e){log('Não foi possível carregar o salvamento desta campanha.')}}
+function saveGame(){try{localStorage.setItem('eraNation_campaign_'+iso+'_'+campaignStartYear,JSON.stringify({country,iso,year,month,campaignStartYear,treasury,stability,technology,gameState}))}catch(e){}}
+function loadGame(){try{const v=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso+'_'+campaignStartYear)||localStorage.getItem('eraNation_campaign_'+iso)||'null');if(v){country=v.country||country;year=v.year||year;campaignStartYear=v.campaignStartYear||campaignStartYear;month=v.month||1;treasury=v.treasury??100;stability=v.stability??72;technology=v.technology??35;Object.assign(gameState,v.gameState||{});gameState.divisions??=10;gameState.manpower??=500;gameState.readiness??=75;gameState.warProgress??={};$('scenario').value=String(year);refresh();renderManagement()}}catch(e){log('Não foi possível carregar o salvamento desta campanha.')}}
 function contains(t,words){return words.some(w=>t.includes(w))}
 function sendOrder(){
  const value=$('order').value.trim();
@@ -276,17 +313,22 @@ async function loadCountryCatalog(){
   const rows=(payload&&payload[1]||[]).filter(item=>item.id&&item.region&&item.region.value!=='Aggregates');
   if(!rows.length)throw new Error('Lista de países vazia');
   const select=$('country');
+  const setupSelect=$('setupCountry');
   const existing={};
   Array.from(select.options).forEach(option=>existing[option.value]=option.textContent);
+  Array.from(setupSelect.options).forEach(option=>existing[option.value]=option.textContent);
   rows.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
-  select.innerHTML='';
-  rows.forEach(item=>{
-   const option=document.createElement('option');
-   option.value=item.id;
-   option.textContent=existing[item.id]||item.name;
-   select.appendChild(option);
+  [select,setupSelect].forEach(target=>{
+   target.innerHTML='';
+   rows.forEach(item=>{
+    const option=document.createElement('option');
+    option.value=item.id;
+    option.textContent=existing[item.id]||item.name;
+    target.appendChild(option);
+   });
   });
   select.value=rows.some(item=>item.id===iso)?iso:(rows[0]&&rows[0].id);
+  setupSelect.value='BRA';
   if(!campaign){iso=select.value;country=select.selectedOptions[0].textContent;targetIso=iso;targetCountry=country;$('selectedCountry').textContent=country}
   $('campaignStatus').textContent=rows.length+' países/economias disponíveis para iniciar uma campanha.';
  }catch(error){
@@ -421,6 +463,7 @@ async function loadWorldCountries(){
 window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(true),150));
 setTimeout(()=>map.invalidateSize(true),300);
 loadCountryCatalog();
+$('setupCountry').value='BRA';
 loadWorldIndicators().catch(()=>log('Dados globais indisponíveis no momento; será tentada uma consulta individual por país.'));
 loadWorldCountries().then(()=>{loadCountry('BRA','Brasil');renderDiplomacy()});
 refresh();renderManagement();renderDiplomacy();renderArmy();
