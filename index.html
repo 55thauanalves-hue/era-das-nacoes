@@ -503,7 +503,7 @@ function metricText(item){
  if(item.kind==='years')return Number(value).toLocaleString('pt-BR',{maximumFractionDigits:1})+' anos';
  return Number(value).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%';
 }
-function countryDataMarkup(name,values){
+function countryDataMarkup(name,values,asOfYear=year){
  const rows=WORLD_INDICATORS.map(([key,id,label,kind])=>{
   const item=values[key]?{...values[key],kind}:null;
   return '<div class="item"><b>'+label+':</b> '+metricText(item)+'<small> • '+(item?'Ano '+item.year+' • '+(item.source||'Banco Mundial'):'sem referência disponível')+'</small></div>';
@@ -541,7 +541,7 @@ async function loadImfFallback(code,values,asOfYear=year){
 async function loadCountry(code,name,asOfYear=year){
  const request=++countryRequest;
  $('countryInfo').innerHTML='<b>'+name+'</b><br>Carregando indicadores oficiais...';
- $('selectedHint').textContent='Consultando os indicadores mais recentes publicados para '+name+'.';
+ $('selectedHint').textContent='Consultando indicadores publicados até '+asOfYear+' para '+name+'.';
  const cacheKey='eraNation_country_indicators_v3_'+code+'_'+asOfYear;
  let values={};
  try{
@@ -580,7 +580,7 @@ async function loadCountry(code,name,asOfYear=year){
   return;
  }
  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),values}))}catch(e){}
- $('countryInfo').innerHTML=countryDataMarkup(name,values);
+ $('countryInfo').innerHTML=countryDataMarkup(name,values,asOfYear);
  if(code===iso&&asOfYear===year){
   const pop=values.pop&&values.pop.value;
   const gdp=values.gdp&&values.gdp.value;
