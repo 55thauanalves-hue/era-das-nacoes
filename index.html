@@ -321,8 +321,7 @@ function saveGame(){try{localStorage.setItem('eraNation_campaign_'+iso+'_'+campa
 function loadGame(){try{const current=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso+'_'+campaignStartYear)||'null');const legacy=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso)||'null');const v=current||(legacy&&legacy.year===campaignStartYear?legacy:null);if(v){country=v.country||country;year=v.year||year;campaignStartYear=v.campaignStartYear||campaignStartYear;month=v.month||1;treasury=v.treasury??100;stability=v.stability??72;technology=v.technology??35;Object.assign(gameState,v.gameState||{});gameState.divisions??=10;gameState.manpower??=500;gameState.readiness??=75;gameState.warProgress??={};$('scenario').value=String(year);refresh();renderManagement()}}catch(e){log('Não foi possível carregar o salvamento desta campanha.')}}
 function contains(t,words){return words.some(w=>t.includes(w))}
 function normalizeOrder(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9%]+/g,' ').trim().replace(/\s+/g,' ')}
-function phrasePresent(text,phrase){const escaped=phrase.replace(/[.*+?^${}()|[\]\\]/g,'\\function contains(t,words){return words.some(w=>t.includes(w))}
-function sendOrder(){').replace(/\s+/g,'\\s+');return new RegExp('(^|\\s)'+escaped+'($|\\s)').test(text)}
+function phrasePresent(text,phrase){const escaped=phrase.trim().split(/\s+/).join('\\s+');return new RegExp('(^|\\s)'+escaped+'($|\\s)').test(text)}
 function orderNegatesPhrase(text,phrase){const at=text.indexOf(phrase);if(at<0)return false;return /\b(nao|nunca|jamais|cancelar|cancele|suspender|suspenda|impedir|impeca|proibir|proiba|evitar|abandone)\b/.test(text.slice(Math.max(0,at-42),at))}
 function sendOrder(){
  const value=$('order').value.trim();
