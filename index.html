@@ -129,6 +129,19 @@ button,select{border-radius:7px}
  .right{display:none!important}
 }
 
+
+/* Rótulos cartográficos dos países */
+.country-label-pane{pointer-events:none}
+.country-label{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ color:#f5f1df!important;font:700 9px/1.1 system-ui,Arial,sans-serif!important;
+ text-shadow:0 1px 2px #071019,1px 0 2px #071019,-1px 0 2px #071019,0 -1px 2px #071019;
+ white-space:nowrap!important;padding:0!important;pointer-events:none!important;
+}
+.country-label:before{display:none!important}
+#map.labels-hidden .leaflet-tooltip-pane{display:none}
+@media(max-width:700px){.country-label{font-size:8px!important}}
+
 </style>
 </head>
 <body>
@@ -536,6 +549,8 @@ const mapStatus=L.control({position:'topright'});
 mapStatus.onAdd=()=>{const div=L.DomUtil.create('div','map-status');div.textContent='Carregando países...';div.style.cssText='background:#101a22eF;color:#f0dfb7;padding:7px 10px;border:1px solid #647986;border-radius:3px;font:12px system-ui;';return div};
 mapStatus.addTo(map);
 function setMapStatus(message){const el=document.querySelector('.map-status');if(el)el.textContent=message}
+function updateCountryLabels(){const el=$('map');if(el)el.classList.toggle('labels-hidden',map.getZoom()<3)}
+map.on('zoomend',updateCountryLabels);updateCountryLabels();
 map.setView([18,0],2);
 function selectMapCountry(name,code){
  targetCountry=name;
@@ -568,7 +583,7 @@ async function loadWorldCountries(){
      const p=feature.properties||{};
      const name=p.ADMIN||p.NAME_EN||p.NAME||p.name||p.NAME_LONG||p.FORMAL_EN||p.SOVEREIGNT||'Território';
      const code=p.ISO3166_1_Alpha_3||p['ISO3166-1-Alpha-3']||p.ISO_A3||p.ISO_A3_EH||p.ADM0_A3||p.iso_a3||p.ADM0_A3_US||p.SOV_A3||p.GU_A3||p.WB_A3||'';
-     layer.bindTooltip(name,{sticky:true,direction:'auto'});
+     layer.bindTooltip(name,{permanent:true,direction:'center',className:'country-label',opacity:1});
      layer.on('click',()=>selectMapCountry(name,code));
      layer.on('mouseover',()=>layer.setStyle({weight:2,color:'#f0d18a',fillOpacity:.58}));
      layer.on('mouseout',()=>updateMapStyles());
