@@ -49,6 +49,13 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
   await wait(30);
   assert(d.getElementById('setupScreen').hidden === true, 'Nova campanha não iniciou.');
   assert(d.getElementById('campaignStatus').textContent.includes('Brasil'), 'País da campanha não foi selecionado.');
+  d.getElementById('suggestAction').click();
+  assert(d.getElementById('order').value.length > 20, 'Sugestão não foi inserida automaticamente na caixa de ordens.');
+  assert(!d.getElementById('insertSuggestion'), 'Botão intermediário de inserir sugestão ainda existe.');
+  d.getElementById('order').value = '';
+  d.getElementById('researchButton').click();
+  d.getElementById('advanceSixMonths').click();
+  assert(d.getElementById('researchProgress').style.width === '60%', 'Pesquisa não avançou seis meses de uma só vez.');
   d.getElementById('order').value = 'Ampliar escolas técnicas e hospitais regionais';
   d.getElementById('sendOrder').click();
   assert(d.getElementById('projectList').textContent.includes('Educação'), 'Ordem não criou projeto de educação.');
