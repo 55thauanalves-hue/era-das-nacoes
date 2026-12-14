@@ -434,16 +434,16 @@ async function loadCountry(code,name){
   }
   if(request!==countryRequest)return;
   const failed=results.filter(result=>result.status==='rejected').length;
-  if(!Object.keys(values).length){
-   $('countryInfo').innerHTML='<b>'+name+'</b><br>Não foi possível obter os dados do Banco Mundial. Verifique a conexão e toque novamente no país.<br><small>Nenhum valor estimado foi apresentado como dado real.</small>';
-   log('Falha ao consultar indicadores oficiais de '+name+'.');
-   return;
-  }
-  if(failed)log('Alguns indicadores de '+name+' não responderam; exibindo os dados oficiais disponíveis.');
+  if(failed)log('Alguns indicadores do Banco Mundial de '+name+' não responderam; consultando fontes complementares.');
  }
  // Complementa lacunas macroeconômicas com o FMI, sem substituir dados já obtidos no Banco Mundial.
  try{await loadImfFallback(code,values)}catch(e){}
  if(request!==countryRequest)return;
+ if(!Object.keys(values).length){
+  $('countryInfo').innerHTML='<b>'+name+'</b><br>Não encontramos indicadores publicados nas fontes consultadas agora. Isso não significa que os valores sejam zero.<br><small>Tente novamente mais tarde; nenhuma estimativa foi inventada.</small>';
+  log('Banco Mundial e FMI não retornaram indicadores disponíveis para '+name+'.');
+  return;
+ }
  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),values}))}catch(e){}
  $('countryInfo').innerHTML=countryDataMarkup(name,values);
  if(code===iso){
