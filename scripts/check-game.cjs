@@ -17,7 +17,7 @@ if (missing.length) throw new Error('IDs usados no JavaScript mas ausentes no HT
 for (const feature of ['sanitizeCampaignState','normalizeOrder','loadCountry','loadImfFallback','nextMonth','setArea','generateActionSuggestions','processWorldCrises','renderWorldCrises','campaignStorageKey','getSavedCampaigns','refreshSavedCampaignList','loadSavedCampaign']) {
   if (!js.includes('function ' + feature + '(')) throw new Error('Função essencial ausente: ' + feature);
 }
-for (const id of ['resumeCampaignButton','beginCampaign','newCampaignButton','nextMonth','auto','suggestAction','insertSuggestion','sendOrder','researchButton','taxButton','relationButton','tradeButton','warButton','peaceButton','recruitButton','mobilizeButton']) {
+for (const id of ['resumeCampaignButton','beginCampaign','newCampaignButton','nextMonth','auto','suggestAction','sendOrder','advanceSixMonths','researchButton','taxButton','relationButton','tradeButton','warButton','peaceButton','recruitButton','mobilizeButton']) {
   if (!idSet.has(id)) throw new Error('Controle essencial ausente: ' + id);
   if (!js.includes("$('" + id + "').onclick") && !js.includes('$("' + id + '").onclick') &&
       !js.includes("$('" + id + "').addEventListener") && !js.includes('$("' + id + '").addEventListener')) {
