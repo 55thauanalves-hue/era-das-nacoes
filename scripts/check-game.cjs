@@ -35,6 +35,8 @@ if (!eventMatch) throw new Error('Catálogo de crises não encontrado ou inváli
 const events = JSON.parse(eventMatch[1]);
 const eventIds = events.map(event => event.id);
 if (new Set(eventIds).size !== eventIds.length) throw new Error('Há IDs duplicados no catálogo de crises.');
+for (let i = 1; i < events.length; i++) { const previous = events[i - 1], current = events[i]; if (current.year < previous.year || (current.year === previous.year && current.month < previous.month)) throw new Error('A linha do tempo de crises não está em ordem cronológica.'); }
+if (events.length < 20) throw new Error('A linha do tempo histórica está incompleta.');
 for (const event of events) {
   if (!event.id || !Number.isInteger(event.year) || !Number.isInteger(event.month) || event.month < 1 || event.month > 12 || !event.title || !event.detail) {
     throw new Error('Evento histórico com campos inválidos: ' + JSON.stringify(event));
