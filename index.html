@@ -178,7 +178,7 @@ button,select{border-radius:7px}
  <aside class="rail left">
   <section class="panel"><h2>País sob seu controle</h2><select id="country" class="country-select"><option value="BRA">Brasil</option><option value="USA">Estados Unidos</option><option value="CHN">China</option><option value="RUS">Rússia</option><option value="IND">Índia</option><option value="GBR">Reino Unido</option><option value="FRA">França</option><option value="DEU">Alemanha</option><option value="JPN">Japão</option></select><button class="gold" id="takeControl" style="width:100%">Assumir governo</button><p class="hint" id="campaignStatus">Escolha um país e inicie sua campanha.</p></section>
   <section class="panel"><h2>Indicadores nacionais</h2><div class="statgrid">
-   <div class="stat"><span>Tesouro</span><b id="treasury">R$ 100 bi</b></div><div class="stat"><span>PIB</span><b id="gdp">—</b></div><div class="stat"><span>População</span><b id="population">—</b></div><div class="stat"><span>Estabilidade</span><b id="stability">72%</b></div><div class="stat"><span>Inflação</span><b id="inflation">—</b></div><div class="stat"><span>Tecnologia</span><b id="technology">35/100</b></div>
+   <div class="stat"><span>Tesouro</span><b id="treasury">Cr$ 100 bi</b></div><div class="stat"><span>PIB</span><b id="gdp">—</b></div><div class="stat"><span>População</span><b id="population">—</b></div><div class="stat"><span>Estabilidade</span><b id="stability">72%</b></div><div class="stat"><span>Inflação</span><b id="inflation">—</b></div><div class="stat"><span>Tecnologia</span><b id="technology">35/100</b></div>
   </div><p class="hint">Os dados econômicos externos são obtidos das fontes indicadas no painel de informações. Tesouro, estabilidade e tecnologia são valores iniciais de simulação.</p></section>
   <section class="panel"><h2>CENTRAL DE COMANDO</h2><div class="menu"><button data-area="overview">🌐 Visão geral</button><button data-area="government">🏛 Governo</button><button data-area="economy">🏭 Economia</button><button data-area="society">🎓 Sociedade</button><button data-area="diplomacy">🤝 Diplomacia</button><button data-area="military">⚔ Defesa</button><button data-area="technology">🔬 Pesquisa</button></div></section>
   <section class="panel"><h2>Calendário</h2><p style="margin:0 0 8px">Data: <span id="dateSide">1 de janeiro de 2026</span></p><div class="calendar"><button class="gold" id="nextMonth">Avançar mês</button><button id="auto">Automático: não</button></div></section>
@@ -253,7 +253,9 @@ const areas={
 };
 function log(message){const p=document.createElement('p');p.textContent='• '+message;$('log').prepend(p);while($('log').children.length>150)$('log').lastElementChild.remove()}
 function updateDate(){const s='1 de '+months[month-1]+' de '+year;$('date').textContent=months[month-1].slice(0,3)+' '+year;$('dateSide').textContent=s}
-function refresh(){ $('treasury').textContent='R$ '+Number(treasury).toLocaleString('pt-BR',{maximumFractionDigits:1})+' bi'+(treasury<0?' • déficit':'');$('stability').textContent=stability+'%';$('technology').textContent=technology+'/100';updateDate()}
+const CURRENCY_BY_ISO3={BRA:'BRL',USA:'USD',CHN:'CNY',RUS:'RUB',IND:'INR',GBR:'GBP',FRA:'EUR',DEU:'EUR',JPN:'JPY',CAN:'CAD',AUS:'AUD',MEX:'MXN',ARG:'ARS',ZAF:'ZAR',KOR:'KRW',TUR:'TRY',SAU:'SAR',IDN:'IDR',CHE:'CHF',SWE:'SEK',NOR:'NOK',NZL:'NZD',UKR:'UAH',ISR:'ILS',EGY:'EGP',NGA:'NGN',PAK:'PKR',BGD:'BDT',VNM:'VND',THA:'THB',POL:'PLN',ESP:'EUR',ITA:'EUR',NLD:'EUR',PRT:'EUR',GRC:'EUR',AUT:'EUR',BEL:'EUR',IRN:'IRR',ARE:'AED',QAT:'QAR',KAZ:'KZT',CHL:'CLP',COL:'COP',PER:'PEN',VEN:'VES',CZE:'CZK',HUN:'HUF',ROU:'RON',DNK:'DKK',SGP:'SGD',HKG:'HKD',TWN:'TWD'};
+function budgetText(value){const amount=Number(value)||0,code=CURRENCY_BY_ISO3[iso];if(code){try{return new Intl.NumberFormat('pt-BR',{style:'currency',currency:code,maximumFractionDigits:1}).format(amount)+' bi'}catch(e){}}return 'Cr$ '+amount.toLocaleString('pt-BR',{maximumFractionDigits:1})+' bi'}
+function refresh(){ $('treasury').textContent=budgetText(treasury)+(treasury<0?' • déficit':'');$('stability').textContent=stability+'%';$('technology').textContent=technology+'/100';updateDate()}
 const modulePanels={};
 function collectModulePanels(){
  const right=document.querySelector('.right');
@@ -294,7 +296,7 @@ function startCampaign(){
  campaignId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);activeSaveKey='';month=1;treasury=100;stability=72;technology=35;
  Object.keys(gameState).forEach(key=>delete gameState[key]);
  Object.assign(gameState,{industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,agriculture:0,energy:0,housing:0,culture:0,security:0,environment:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{},triggeredCrises:WORLD_CRISIS_EVENTS.filter(event=>event.year<year).map(event=>event.id)});
- campaign=true;$('setupScreen').hidden=true;$('scenario').disabled=true;$('campaignStatus').textContent='Nova campanha: '+country+' • '+year+'.';$('selectedCountry').textContent=country;$('country').disabled=true;targetCountry=country;targetIso=iso;
+ campaign=true;$('setupScreen').hidden=true;$('scenario').disabled=true;$('campaignStatus').textContent='Nova campanha: '+country+' • '+year+'.';$('selectedCountry').textContent=country;$('country').disabled=true;$('takeControl').disabled=true;$('takeControl').textContent='Governo assumido';targetCountry=country;targetIso=iso;
  $('log').replaceChildren();currentSuggestion=null;suggestionChoices=[];$('suggestionPanel').hidden=true;$('insertSuggestion').disabled=true;
  refresh();renderManagement();renderArmy();renderDiplomacy();loadCountry(iso,country,year);renderWorldCrises();processWorldCrises();log('Nova campanha iniciada: '+country+', ano '+year+'. O salvamento é independente das demais campanhas.');saveGame();refreshSavedCampaignList();
 }
@@ -369,7 +371,7 @@ function nextMonth(){
  processWorldCrises();
  if(month===1){gameState.economicGrowth=Math.max(-5,Math.min(12,(growth/12)+(Math.random()*1.2-.3)));gameState.inflation=Math.max(0,gameState.inflation+(treasury<10?0.8:-0.15)+(gameState.industry>5?-0.1:0));}
  refresh();renderManagement();renderWorldCrises();saveGame();
- log('Relatório mensal: receita R$ '+income+' bi, despesas R$ '+upkeep+' bi, saldo '+(income-upkeep>=0?'+':'')+(income-upkeep)+' bi. Projetos ativos: '+gameState.projects.filter(p=>p.status==='Em execução').length+'.');
+ log('Relatório mensal: receita '+budgetText(income)+', despesas '+budgetText(upkeep)+', saldo '+budgetText(income-upkeep)+'. Projetos ativos: '+gameState.projects.filter(p=>p.status==='Em execução').length+'.');
 }
 $('nextMonth').onclick=nextMonth;
 $('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}else{timer=setInterval(nextMonth,5000);$('auto').textContent='Automático: sim'}};
@@ -412,7 +414,7 @@ function loadSavedCampaign(){
   activeSaveKey=data.campaignId?key:campaignStorageKey();treasury=Number.isFinite(Number(data.treasury))?Number(data.treasury):100;
   stability=Number.isFinite(Number(data.stability))?Math.max(0,Math.min(100,Number(data.stability))):72;technology=Number.isFinite(Number(data.technology))?Math.max(0,Math.min(100,Number(data.technology))):35;
   Object.keys(gameState).forEach(k=>delete gameState[k]);Object.assign(gameState,sanitizeCampaignState(data.gameState));
-  campaign=true;$('setupScreen').hidden=true;$('country').value=iso;$('country').disabled=true;
+  campaign=true;$('setupScreen').hidden=true;$('country').value=iso;$('country').disabled=true;$('takeControl').disabled=true;$('takeControl').textContent='Governo assumido';
   let option=Array.from($('scenario').options).find(item=>Number(item.value)===year);if(!option){option=document.createElement('option');option.value=String(year);option.textContent=String(year);$('scenario').append(option)}
   $('scenario').value=String(year);$('scenario').disabled=true;targetCountry=country;targetIso=iso;
   $('selectedCountry').textContent=country;$('campaignStatus').textContent='Campanha retomada: '+country+' • '+year+'.';
@@ -475,11 +477,11 @@ function sendOrder(){
  const intentSummary=matched.length?'Intenções identificadas: '+matched.map(r=>r.name).join(', ')+'.':'Nenhuma intenção setorial reconhecida.';
  if(!matched.length){const negated=rules.some(r=>r.words.some(w=>phrasePresent(t,normalizeOrder(w))&&orderNegatesPhrase(t,normalizeOrder(w))));$('feedback').textContent=negated?'Conselho de Simulação: identifiquei uma expressão de negação ou cancelamento. Nenhuma ação foi executada. Reescreva a ordem afirmativamente se desejar iniciar o projeto.':'Conselho de Simulação: '+intentSummary+' Indique uma ação concreta e seu setor. Áreas reconhecidas: indústria, infraestrutura, educação, saúde, defesa, diplomacia, ciência, habitação, agricultura, energia, cultura, segurança, meio ambiente, política fiscal, emprego e reformas. Nenhum recurso foi gasto.';log('IA de simulação analisou a ordem: '+value);return}
  const total=matched.reduce((a,r)=>a+r.cost,0);
- if(treasury<total){$('feedback').textContent='Conselho de Simulação: '+intentSummary+' Plano recusado. Custo estimado R$ '+total+' bi; tesouro disponível R$ '+treasury+' bi. Divida a ordem em etapas. Nenhum recurso foi gasto.';log('Plano recusado por falta de orçamento: '+value);return}
+ if(treasury<total){$('feedback').textContent='Conselho de Simulação: '+intentSummary+' Plano recusado. Custo estimado '+budgetText(total)+'; tesouro disponível '+budgetText(treasury)+'. Divida a ordem em etapas. Nenhum recurso foi gasto.';log('Plano recusado por falta de orçamento: '+value);return}
  treasury-=total;
- matched.forEach(r=>{gameState.projects.push({name:r.name,progress:0,speed:r.speed,status:'Em execução',cost:r.cost,created:months[month-1]+' de '+year,directive:value.slice(0,500),effectsApplied:false});log(r.name+' aprovado. R$ '+r.cost+' bi comprometidos; os efeitos serão aplicados quando o projeto for concluído.')});
+ matched.forEach(r=>{gameState.projects.push({name:r.name,progress:0,speed:r.speed,status:'Em execução',cost:r.cost,created:months[month-1]+' de '+year,directive:value.slice(0,500),effectsApplied:false});log(r.name+' aprovado. '+budgetText(r.cost)+' comprometidos; os efeitos serão aplicados quando o projeto for concluído.')});
  refresh();renderManagement();saveGame();
- $('feedback').textContent='Relatório da IA de Simulação: '+intentSummary+' Custo total R$ '+total+' bi. Projetos registrados; os efeitos serão aplicados ao serem concluídos. Motor local gratuito, sem API paga.';
+ $('feedback').textContent='Relatório da IA de Simulação: '+intentSummary+' Custo total '+budgetText(total)+'. Projetos registrados; os efeitos serão aplicados ao serem concluídos. Motor local gratuito, sem API paga.';
  $('order').value='';
 }
 
@@ -519,9 +521,9 @@ function showNextActionSuggestion(){
  const panel=$('suggestionPanel');
  panel.hidden=false;
  panel.replaceChildren();
- const title=document.createElement('strong');title.textContent=option.name+' • custo estimado R$ '+option.cost+' bi';
+ const title=document.createElement('strong');title.textContent=option.name+' • custo estimado '+budgetText(option.cost);
  const body=document.createElement('div');body.textContent=option.text;
- const note=document.createElement('small');note.textContent=option.reason+' País: '+country+' • Ano: '+year+' • Tesouro disponível: R$ '+treasury+' bi. Sugestão local baseada nos dados disponíveis; não é uma previsão garantida.';
+ const note=document.createElement('small');note.textContent=option.reason+' País: '+country+' • Ano: '+year+' • Tesouro disponível: '+budgetText(treasury)+'. Sugestão local baseada nos dados disponíveis; não é uma previsão garantida.';
  panel.append(title,body,note);
  $('insertSuggestion').disabled=false;
 }
@@ -539,9 +541,9 @@ function renderArmy(){
  $('armyManpower').textContent=(gameState.manpower||0).toLocaleString('pt-BR')+' mil';
  $('armyReadiness').textContent=(gameState.readiness||0)+'%';
  $('armyFronts').textContent=gameState.wars.length;
- $('armyReport').textContent=gameState.wars.length?'Frentes em andamento: '+gameState.wars.map(code=>code+' ('+(gameState.warProgress[code]||0)+'% de superioridade)').join(' • '):'Sem guerras ativas. Recrutamento custa R$ 8 bi por 5 divisões e 25 mil efetivos.';
+ $('armyReport').textContent=gameState.wars.length?'Frentes em andamento: '+gameState.wars.map(code=>code+' ('+(gameState.warProgress[code]||0)+'% de superioridade)').join(' • '):'Sem guerras ativas. Recrutamento custa '+budgetText(8)+' por 5 divisões e 25 mil efetivos.';
 }
-$('recruitButton').onclick=()=>{if(!campaign){$('feedback').textContent='Assuma o governo primeiro.';return}if(treasury<8||gameState.manpower<25){$('feedback').textContent='Recursos insuficientes: são necessários R$ 8 bi e 25 mil efetivos.';return}treasury-=8;gameState.divisions+=5;gameState.manpower-=25;gameState.readiness=Math.max(40,gameState.readiness-3);log('Cinco divisões recrutadas. R$ 8 bi investidos na expansão das forças terrestres.');refresh();renderArmy();renderManagement();saveGame()};
+$('recruitButton').onclick=()=>{if(!campaign){$('feedback').textContent='Assuma o governo primeiro.';return}if(treasury<8||gameState.manpower<25){$('feedback').textContent='Recursos insuficientes: são necessários '+budgetText(8)+' e 25 mil efetivos.';return}treasury-=8;gameState.divisions+=5;gameState.manpower-=25;gameState.readiness=Math.max(40,gameState.readiness-3);log('Cinco divisões recrutadas. Investimento de '+budgetText(8)+' na expansão das forças terrestres.');refresh();renderArmy();renderManagement();saveGame()};
 $('mobilizeButton').onclick=()=>{if(!campaign){$('feedback').textContent='Assuma o governo primeiro.';return}gameState.readiness=Math.min(100,gameState.readiness+15);gameState.manpower+=25;log('Reservas mobilizadas. Prontidão militar aumentada; custos operacionais serão refletidos no orçamento.');renderArmy();saveGame()};
 function updateMapStyles(){
  Object.entries(countryLayers).forEach(([code,layer])=>{
@@ -557,28 +559,28 @@ function renderDiplomacy(){
  const partner=gameState.tradePartners.includes(targetIso);
  const war=gameState.wars.includes(targetIso);
  const relation=gameState.relations[targetIso]??0;
- $('diplomacyReport').textContent=targetIso===iso?'Seu governo está selecionado. Escolha outro país no mapa.':targetCountry+' • Relação: '+relation+'/100 • '+(war?'Em guerra':partner?'Parceiro comercial':'Sem acordo ativo')+'. Comércio gera R$ 2 bi mensais; guerras custam R$ 3 bi por mês. '+(war?'Progresso militar simulado: '+(gameState.warProgress[targetIso]||0)+'%.':'')+(relation<=-50?' Relações hostis dificultam novos acordos.':'');
+ $('diplomacyReport').textContent=targetIso===iso?'Seu governo está selecionado. Escolha outro país no mapa.':targetCountry+' • Relação: '+relation+'/100 • '+(war?'Em guerra':partner?'Parceiro comercial':'Sem acordo ativo')+'. Comércio gera '+budgetText(2)+' mensais; guerras custam '+budgetText(3)+' por mês. '+(war?'Progresso militar simulado: '+(gameState.warProgress[targetIso]||0)+'%.':'')+(relation<=-50?' Relações hostis dificultam novos acordos.':'');
  $('relationButton').disabled=!campaign||!validTarget||targetIso===iso||war||relation>=100||treasury<3;
  $('tradeButton').disabled=!campaign||!validTarget||targetIso===iso||partner||war||relation<=-50;
  $('warButton').disabled=!campaign||!validTarget||targetIso===iso||war;
  $('peaceButton').disabled=!campaign||!validTarget||!war;
  updateMapStyles();
 }
-$('relationButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso))return;if(treasury<3){$('feedback').textContent='Tesouro insuficiente: a missão diplomática custa 3 bi.';return}treasury-=3;gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??0)+15);log('Missão diplomática enviada a '+targetCountry+'. Relações melhoraram em 15 pontos; custo R$ 3 bi.');refresh();renderDiplomacy();saveGame()};
-$('tradeButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.tradePartners.includes(targetIso)||gameState.wars.includes(targetIso)||(gameState.relations[targetIso]??0)<=-50)return;gameState.tradePartners.push(targetIso);gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??20)+15);log('Acordo comercial firmado com '+targetCountry+'. Receita mensal simulada +R$ 2 bi.');renderDiplomacy();saveGame()};
-$('warButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso))return;gameState.tradePartners=gameState.tradePartners.filter(x=>x!==targetIso);gameState.wars.push(targetIso);gameState.warProgress[targetIso]=0;gameState.relations[targetIso]=Math.max(-100,(gameState.relations[targetIso]??0)-50);stability=Math.max(0,stability-8);log('Guerra declarada contra '+targetCountry+'. O conflito aumenta despesas em R$ 3 bi mensais e reduz a estabilidade.');refresh();renderDiplomacy();renderManagement();saveGame()};
+$('relationButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso))return;if(treasury<3){$('feedback').textContent='Tesouro insuficiente: a missão diplomática custa 3 bi.';return}treasury-=3;gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??0)+15);log('Missão diplomática enviada a '+targetCountry+'. Relações melhoraram em 15 pontos; custo '+budgetText(3)+'.');refresh();renderDiplomacy();saveGame()};
+$('tradeButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.tradePartners.includes(targetIso)||gameState.wars.includes(targetIso)||(gameState.relations[targetIso]??0)<=-50)return;gameState.tradePartners.push(targetIso);gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??20)+15);log('Acordo comercial firmado com '+targetCountry+'. Receita mensal simulada +'+budgetText(2)+'.');renderDiplomacy();saveGame()};
+$('warButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso))return;gameState.tradePartners=gameState.tradePartners.filter(x=>x!==targetIso);gameState.wars.push(targetIso);gameState.warProgress[targetIso]=0;gameState.relations[targetIso]=Math.max(-100,(gameState.relations[targetIso]??0)-50);stability=Math.max(0,stability-8);log('Guerra declarada contra '+targetCountry+'. O conflito aumenta despesas em '+budgetText(3)+' mensais e reduz a estabilidade.');refresh();renderDiplomacy();renderManagement();saveGame()};
 $('peaceButton').onclick=()=>{if(!campaign||!gameState.wars.includes(targetIso))return;gameState.wars=gameState.wars.filter(x=>x!==targetIso);delete gameState.warProgress[targetIso];gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??-50)+20);stability=Math.min(100,stability+3);log('Acordo de paz firmado com '+targetCountry+'.');refresh();renderManagement();renderDiplomacy();saveGame()};
 function renderManagement(){
  const ids={mIndustry:'industry',mInfrastructure:'infrastructure',mEducation:'education',mHealth:'health',mEmployment:'employment',mSupport:'publicSupport',mMilitary:'military',mScience:'science',mAgriculture:'agriculture',mEnergy:'energy',mHousing:'housing',mCulture:'culture',mSecurity:'security',mEnvironment:'environment'};
  Object.entries(ids).forEach(([id,key])=>{const el=$(id);if(el)el.textContent=gameState[key]||0});
  const active=gameState.projects.filter(p=>p.status==='Em execução');
- $('projectList').innerHTML=gameState.projects.length?gameState.projects.slice().reverse().map(p=>'<div class="item"><b>'+p.name+'</b> — '+p.status+'<div class="progress"><i style="width:'+(p.progress||0)+'%"></i></div><small>'+(p.progress||0)+'% concluído • R$ '+(p.cost||0)+' bi</small></div>').join(''):'Nenhum projeto iniciado.';
+ $('projectList').innerHTML=gameState.projects.length?gameState.projects.slice().reverse().map(p=>'<div class="item"><b>'+p.name+'</b> — '+p.status+'<div class="progress"><i style="width:'+(p.progress||0)+'%"></i></div><small>'+(p.progress||0)+'% concluído • '+budgetText(p.cost||0)+'</small></div>').join(''):'Nenhum projeto iniciado.';
  $('economyReport').textContent='Crescimento estimado: '+(gameState.economicGrowth||0).toFixed(1)+'% • Inflação: '+(gameState.inflation||0).toFixed(1)+'% • Agricultura: '+gameState.agriculture+' • Energia: '+gameState.energy+' • Alíquota simulada: '+gameState.taxRate+'%. Receita e despesas são simuladas, não dados oficiais.';
  $('politicsReport').textContent='Apoio popular: '+gameState.publicSupport+' • Estabilidade: '+stability+'% • Habitação: '+gameState.housing+' • Cultura: '+gameState.culture+' • Segurança: '+gameState.security+' • Meio ambiente: '+gameState.environment+' • Leis: '+gameState.laws.length+'.';
  $('researchReport').textContent='Pesquisa atual: '+gameState.research+' • Progresso: '+gameState.researchProgress+'% • Projetos em execução: '+active.length;
  $('researchProgress').style.width=gameState.researchProgress+'%';renderDiplomacy();renderArmy();renderWorldCrises();
 }
-$('researchButton').onclick=()=>{if(!campaign){$('feedback').textContent='Assuma o governo primeiro.';return}if(gameState.research!=='Nenhuma'&&gameState.researchProgress<100){$('feedback').textContent='Já existe uma pesquisa em andamento.';return}if(treasury<10){$('feedback').textContent='Tesouro insuficiente para iniciar pesquisa.';return}treasury-=10;gameState.research='Programa nacional de inovação';gameState.researchProgress=0;log('Pesquisa nacional iniciada. Investimento: R$ 10 bi.');refresh();renderManagement();saveGame()};
+$('researchButton').onclick=()=>{if(!campaign){$('feedback').textContent='Assuma o governo primeiro.';return}if(gameState.research!=='Nenhuma'&&gameState.researchProgress<100){$('feedback').textContent='Já existe uma pesquisa em andamento.';return}if(treasury<10){$('feedback').textContent='Tesouro insuficiente para iniciar pesquisa.';return}treasury-=10;gameState.research='Programa nacional de inovação';gameState.researchProgress=0;log('Pesquisa nacional iniciada. Investimento: '+budgetText(10)+'.');refresh();renderManagement();saveGame()};
 $('taxButton').onclick=()=>{if(!campaign){$('feedback').textContent='Assuma o governo primeiro.';return}gameState.taxRate=gameState.taxRate>=25?15:gameState.taxRate+5;gameState.publicSupport+=gameState.taxRate>=25?-1:1;log('Alíquota fiscal simulada ajustada para '+gameState.taxRate+'%.');renderManagement();saveGame()};
 const WORLD_INDICATORS=[
  ['pop','SP.POP.TOTL','População','people'],
