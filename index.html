@@ -142,10 +142,33 @@ button,select{border-radius:7px}
 #map.labels-hidden .leaflet-tooltip-pane{display:none}
 @media(max-width:700px){.country-label{font-size:8px!important}}
 
+
+/* Tela de campanha: seleção nacional e ficha informativa */
+#setupScreen{align-items:flex-start;padding:22px 14px}
+.setup-card{width:min(920px,100%);border-radius:14px;padding:clamp(18px,3vw,30px);background:linear-gradient(145deg,#203746,#111e28);border-color:#927b4c}
+.setup-card h1{font-size:clamp(27px,4vw,39px);margin:7px 0}
+.setup-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;margin-top:18px}
+.setup-choices,.setup-country-card{min-width:0;background:#0d1922;border:1px solid #3b5363;border-radius:10px;padding:15px}
+.setup-field{font-size:10px;letter-spacing:1.3px;margin:8px 0}
+.setup-card select,.setup-card input{min-height:49px;border-radius:8px;font-size:16px}
+.year-control{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:7px}
+.year-control button{font-size:22px;font-weight:800;background:#263b49;border:1px solid #617786;border-radius:8px}
+.year-control input{text-align:center;font-size:21px;font-weight:800;color:#f4dfae}
+.setup-country-heading{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #344b5a}
+#setupFlag{font-size:38px;line-height:1}
+.setup-country-heading small,.setup-stats small{display:block;color:#9fb1bd;font-size:9px;letter-spacing:1px}
+.setup-country-heading h2{margin:3px 0 0;color:#f0dfb7;font-size:23px}
+.setup-country-meta{color:#c3d0d8;font-size:12px;line-height:1.7;padding:10px 0}
+.setup-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.setup-stats>div{background:#192a35;border:1px solid #354b59;border-radius:7px;padding:9px;min-width:0}
+.setup-stats b{display:block;color:#f1dfb7;font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.setup-start{border-radius:9px!important;min-height:54px}
+@media(max-width:650px){#setupScreen{padding:10px 8px;align-items:flex-start}.setup-grid{grid-template-columns:1fr;gap:10px}.setup-choices,.setup-country-card{padding:12px}.setup-country-heading h2{font-size:20px}.setup-start{margin-top:14px}}
+
 </style>
 </head>
 <body>
-<section id="setupScreen" aria-label="Nova campanha"><div class="setup-card"><div class="setup-kicker">ERA DAS NAÇÕES • GRANDE ESTRATÉGIA</div><h1>Escreva a história das nações</h1><p>Escolha qualquer país disponível e o ano em que sua campanha vai começar.</p><label class="setup-field" for="setupCountry">País que você vai controlar</label><select id="setupCountry"><option value="BRA">Brasil</option><option value="USA">Estados Unidos</option><option value="CHN">China</option><option value="RUS">Rússia</option><option value="IND">Índia</option><option value="GBR">Reino Unido</option><option value="FRA">França</option><option value="DEU">Alemanha</option><option value="JPN">Japão</option></select><label class="setup-field" for="setupYear">Ano de início</label><input id="setupYear" type="number" min="1000" max="2100" step="1" value="2026"><button class="gold setup-start" id="beginCampaign">COMEÇAR NOVA CAMPANHA</button><p class="setup-note">Suas campanhas ficam salvas neste navegador. Escolher outro país ou ano cria uma campanha separada.</p></div></section>
+<section id="setupScreen" aria-label="Nova campanha"><div class="setup-card"><div class="setup-kicker">ERA DAS NAÇÕES • GRANDE ESTRATÉGIA</div><h1>Nova campanha</h1><p>Escolha uma nação e defina o ano em que a história começará.</p><div class="setup-grid"><div class="setup-choices"><label class="setup-field" for="setupCountry">NAÇÃO JOGÁVEL</label><select id="setupCountry"><option value="BRA">Brasil</option><option value="USA">Estados Unidos</option><option value="CHN">China</option><option value="RUS">Rússia</option><option value="IND">Índia</option><option value="GBR">Reino Unido</option><option value="FRA">França</option><option value="DEU">Alemanha</option><option value="JPN">Japão</option></select><label class="setup-field" for="setupYear">ANO DE INÍCIO</label><div class="year-control"><button type="button" id="yearDown" aria-label="Diminuir ano">−</button><input id="setupYear" type="number" min="1000" max="2100" step="1" value="2026" inputmode="numeric"><button type="button" id="yearUp" aria-label="Aumentar ano">+</button></div><p class="setup-note">Você pode escolher qualquer ano entre 1000 e 2100.</p></div><div class="setup-country-card" id="setupCountryCard"><div class="setup-country-heading"><span id="setupFlag">🌐</span><div><small>NAÇÃO SELECIONADA</small><h2 id="setupCountryName">Brasil</h2></div></div><div class="setup-country-meta" id="setupCountryMeta">Carregando informações do país...</div><div class="setup-stats" id="setupCountryStats"><div><small>População</small><b>—</b></div><div><small>PIB nominal</small><b>—</b></div><div><small>PIB per capita</small><b>—</b></div><div><small>Expectativa de vida</small><b>—</b></div></div><p class="setup-note" id="setupDataNote">Indicadores oficiais mais recentes disponíveis. O ano de referência pode ser diferente do ano da campanha.</p></div></div><button class="gold setup-start" id="beginCampaign">COMEÇAR CAMPANHA</button><p class="setup-note">Suas campanhas ficam salvas neste navegador. Cada combinação de país e ano cria uma campanha separada.</p></div></section>
 <header class="top">
  <div class="brand">🌍 ERA DAS NAÇÕES<small>GRANDE ESTRATÉGIA • SIMULADOR GEOPOLÍTICO</small></div>
  <nav class="topnav"><button data-area="government">Governo</button><button data-area="economy">Economia</button><button data-area="society">Sociedade</button><button data-area="diplomacy">Diplomacia</button><button data-area="military">Militar</button><button data-area="technology">Tecnologia</button></nav>
@@ -247,9 +270,13 @@ function showCampaignSetup(){
  if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}
  $('setupCountry').value=iso;
  $('setupYear').value=String(campaign?campaignStartYear:year);
+ renderSetupCountryPreview();
  $('setupScreen').hidden=false;
 }
 $('newCampaignButton').onclick=showCampaignSetup;
+$('setupCountry').addEventListener('change',renderSetupCountryPreview);
+$('yearDown').onclick=()=>{const input=$('setupYear');input.value=String(Math.max(1000,(Number(input.value)||2026)-1))};
+$('yearUp').onclick=()=>{const input=$('setupYear');input.value=String(Math.min(2100,(Number(input.value)||2026)+1))};
 $('beginCampaign').onclick=()=>{
  const selectedYear=Number($('setupYear').value);
  if(!Number.isInteger(selectedYear)||selectedYear<1000||selectedYear>2100){$('setupYear').setCustomValidity('Escolha um ano entre 1000 e 2100.');$('setupYear').reportValidity();return}
@@ -394,6 +421,22 @@ function parseWorldIndicatorRows(rows){
  });
  return result;
 }
+let countryCatalogRows=[];
+function countryFlag(code){const row=countryCatalogRows.find(item=>item.id===code);const iso2=row&&row.iso2Code;if(!iso2||iso2.length!==2)return "🌐";return String.fromCodePoint(...iso2.toUpperCase().split("").map(ch=>127397+ch.charCodeAt(0)))}
+function formatSetupValue(value,kind){if(value===null||value===undefined||!Number.isFinite(Number(value)))return "Sem dado";const n=Number(value);if(kind==="people")return Math.round(n).toLocaleString("pt-BR");if(kind==="money")return "US$ "+(n/1e9).toLocaleString("pt-BR",{maximumFractionDigits:2})+" bi";if(kind==="years")return n.toLocaleString("pt-BR",{maximumFractionDigits:1})+" anos";return n.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%"}
+let setupPreviewRequest=0;
+async function renderSetupCountryPreview(){
+ const code=$("setupCountry").value, request=++setupPreviewRequest;
+ const row=countryCatalogRows.find(item=>item.id===code), name=$("setupCountry").selectedOptions[0]?.textContent||code;
+ $("setupFlag").textContent=countryFlag(code);$("setupCountryName").textContent=name;
+ $("setupCountryMeta").textContent=row?(row.capitalCity||"Capital não informada")+" • "+(row.region?.value||"Região não informada")+" • "+(row.incomeLevel?.value||"Classificação de renda indisponível"):"Consultando dados cadastrais...";
+ $("setupCountryStats").innerHTML=["População","PIB nominal","PIB per capita","Expectativa de vida"].map(label=>"<div><small>"+label+"</small><b>Consultando...</b></div>").join("");
+ const metrics=[["SP.POP.TOTL","people"],["NY.GDP.MKTP.CD","money"],["NY.GDP.PCAP.CD","usd"],["SP.DYN.LE00.IN","years"]];
+ const results=await Promise.allSettled(metrics.map(async([id,kind])=>{const response=await fetch("https://api.worldbank.org/v2/country/"+encodeURIComponent(code)+"/indicator/"+id+"?format=json&mrnev=1&per_page=1");if(!response.ok)throw new Error("HTTP "+response.status);const payload=await response.json();const point=Array.isArray(payload?.[1])?payload[1].find(item=>item&&item.value!==null):null;return point?{value:point.value,year:point.date,kind}:null}));
+ if(request!==setupPreviewRequest)return;
+ $("setupCountryStats").innerHTML=metrics.map(([id,kind],index)=>{const result=results[index],item=result.status==="fulfilled"?result.value:null;const label=["População","PIB nominal","PIB per capita","Expectativa de vida"][index];let value=item?(kind==="usd"?"US$ "+Number(item.value).toLocaleString("pt-BR",{maximumFractionDigits:0}):formatSetupValue(item.value,kind)):"Sem dado publicado";return "<div><small>"+label+"</small><b>"+value+"</b><small>"+(item?"Ano "+item.year:"Fonte sem registro")+"</small></div>"}).join("");
+ $("setupDataNote").textContent="Indicadores oficiais mais recentes do Banco Mundial. Os anos de referência aparecem em cada indicador e podem ser anteriores ao ano da campanha.";
+}
 async function loadCountryCatalog(){
  try{
   const response=await fetch('https://api.worldbank.org/v2/country?format=json&per_page=400');
@@ -406,6 +449,7 @@ async function loadCountryCatalog(){
   const existing={};
   Array.from(select.options).forEach(option=>existing[option.value]=option.textContent);
   Array.from(setupSelect.options).forEach(option=>existing[option.value]=option.textContent);
+  countryCatalogRows=rows;
   rows.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
   [select,setupSelect].forEach(target=>{
    target.innerHTML='';
@@ -417,7 +461,8 @@ async function loadCountryCatalog(){
    });
   });
   select.value=rows.some(item=>item.id===iso)?iso:(rows[0]&&rows[0].id);
-  setupSelect.value='BRA';
+  setupSelect.value=setupSelect.value&&rows.some(item=>item.id===setupSelect.value)?setupSelect.value:(rows.some(item=>item.id==='BRA')?'BRA':rows[0].id);
+  renderSetupCountryPreview();
   if(!campaign){iso=select.value;country=select.selectedOptions[0].textContent;targetIso=iso;targetCountry=country;$('selectedCountry').textContent=country}
   $('campaignStatus').textContent=rows.length+' países/economias disponíveis para iniciar uma campanha.';
  }catch(error){
