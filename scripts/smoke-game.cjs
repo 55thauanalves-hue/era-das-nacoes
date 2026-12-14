@@ -53,9 +53,6 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
   assert(d.getElementById('order').value.length > 20, 'Sugestão não foi inserida automaticamente na caixa de ordens.');
   assert(!d.getElementById('insertSuggestion'), 'Botão intermediário de inserir sugestão ainda existe.');
   d.getElementById('order').value = '';
-  d.getElementById('researchButton').click();
-  d.getElementById('advanceSixMonths').click();
-  assert(d.getElementById('researchProgress').style.width === '60%', 'Pesquisa não avançou seis meses de uma só vez.');
   d.getElementById('order').value = 'Ampliar escolas técnicas e hospitais regionais';
   d.getElementById('sendOrder').click();
   assert(d.getElementById('projectList').textContent.includes('Educação'), 'Ordem não criou projeto de educação.');
@@ -84,6 +81,9 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
   await wait(25);
   assert(d.getElementById('date').textContent.includes('fev 2026'), 'Retomada não restaurou o mês salvo.');
   assert(d.getElementById('projectList').textContent.includes('Educação'), 'Retomada não restaurou projetos.');
+  d.getElementById('researchButton').click();
+  d.getElementById('advanceSixMonths').click();
+  assert(d.getElementById('researchProgress').style.width === '60%', 'Pesquisa não avançou seis meses de uma só vez.');
 
   d.getElementById('newCampaignButton').click();
   d.getElementById('setupCountry').value = 'BRA';
