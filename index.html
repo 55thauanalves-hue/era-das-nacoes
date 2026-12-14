@@ -225,7 +225,7 @@ function processWorldCrises(){
  if(!campaign)return;
  if(!Array.isArray(gameState.triggeredCrises))gameState.triggeredCrises=[];
  const due=WORLD_CRISIS_EVENTS.filter(event=>event.year===year&&event.month===month&&!gameState.triggeredCrises.includes(event.id));
- due.forEach(event=>{gameState.triggeredCrises.push(event.id);stability=Math.max(0,Math.min(100,stability+event.stability));gameState.economicGrowth=Math.max(-10,Math.min(12,gameState.economicGrowth+event.growth));gameState.inflation=Math.max(0,Math.min(100,gameState.inflation+event.inflation));treasury=Math.max(0,treasury+event.treasury);log('CRISE MUNDIAL • '+event.title+' ('+event.month+'/'+event.year+'). '+event.detail+' Impactos simulados aplicados à campanha.')});
+ due.forEach(event=>{gameState.triggeredCrises.push(event.id);stability=Math.max(0,Math.min(100,stability+event.stability));gameState.economicGrowth=Math.max(-10,Math.min(12,gameState.economicGrowth+event.growth));gameState.inflation=Math.max(0,Math.min(100,gameState.inflation+event.inflation));treasury=Math.max(-999999,treasury+event.treasury);log('CRISE MUNDIAL • '+event.title+' ('+event.month+'/'+event.year+'). '+event.detail+' Impactos simulados aplicados à campanha.')});
  if(due.length)saveGame();
 }
 function renderWorldCrises(){
