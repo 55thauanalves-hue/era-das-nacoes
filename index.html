@@ -263,7 +263,7 @@ function collectModulePanels(){
  Array.from(right.querySelectorAll(':scope > .panel')).forEach(panel=>{
   const heading=(panel.querySelector('h2')?.textContent||'').toLowerCase();
   let group='government';
-  if(heading.includes('inteligência')||heading.includes('país em foco'))group='government';
+  if(heading.includes('inteligência')||heading.includes('país em foco'))group='overview';
   else if(heading.includes('estado da nação')||heading.includes('projetos nacionais'))group='economy';
   else if(heading.includes('política e sociedade'))group='society';
   else if(heading.includes('pesquisa e objetivos'))group='technology';
@@ -744,48 +744,57 @@ async function loadCountry(code,name,asOfYear=year){
  const signal=countryAbortController?countryAbortController.signal:undefined;
  $('countryInfo').innerHTML='<b>'+name+'</b><br>Carregando indicadores oficiais...';
  $('selectedHint').textContent='Consultando indicadores publicados até '+asOfYear+' para '+name+'.';
- const cacheKey='eraNation_country_indicators_v3_'+code+'_'+asOfYear;
- let values={};
- try{
-  const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
-  if(cached&&cached.savedAt&&Date.now()-cached.savedAt<86400000&&cached.values){
-   values=cached.values;
-  }
- }catch(e){}
- if(Object.keys(values).length===0){
-  if(asOfYear<1960){if(request===countryRequest){if(code===iso&&asOfYear===year)lastCountryIndicators={};$('countryInfo').innerHTML=countryDataMarkup(name,{},asOfYear)+'<p class="hint">A cobertura histórica comparável desta fonte começa, em geral, em 1960. Indicadores anteriores não serão inventados.</p>';$('selectedHint').textContent='Dados históricos indisponíveis para a maior parte dos indicadores antes de 1960.';}return}
- const results=await Promise.allSettled(WORLD_INDICATORS.map(async([key,id])=>{
-   const url='https://api.worldbank.org/v2/country/'+encodeURIComponent(code)+'/indicator/'+encodeURIComponent(id)+'?format=json&date=1960:'+asOfYear+'&per_page=100';
-   const response=await fetch(url,{cache:'no-store',signal});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const payload=await response.json();
-   if(!Array.isArray(payload)||!Array.isArray(payload[1]))throw new Error('Resposta inválida');
-   const rows=payload[1].filter(item=>item&&item.value!==null&&item.value!==undefined&&Number(item.date)<=asOfYear).sort((a,b)=>Number(b.date)-Number(a.date));
-   const row=rows[0];if(row)return [key,{value:row.value,year:row.date,source:'Banco Mundial'}];
-   return [key,null];
-  }));
-  results.forEach((result,index)=>{
-   if(result.status==='fulfilled'&&result.value[1])values[result.value[0]]=result.value[1];
-  });
-  if(Object.keys(values).length){
-   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),values}))}catch(e){}
-  }
-  if(request!==countryRequest)return;
-  const failed=results.filter(result=>result.status==='rejected').length;
-  if(failed)log('Alguns indicadores do Banco Mundial de '+name+' não responderam; consultando fontes complementares.');
+ const cacheKey='eraNation_country_indicators_v4_'+code+'_'+asOfYear;
+ const legacyKey='eraNation_country_indicators_v3_'+code+'_'+asOfYear;
+ let values={},staleValues={};
+ for(const key of [cacheKey,legacyKey]){
+  try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&cached.values&&Object.keys(cached.values).length){staleValues={...staleValues,...cached.values};if(cached.savedAt&&Date.now()-cached.savedAt<86400000)values={...values,...cached.values}}}catch(e){}
  }
- // Complementa lacunas macroeconômicas com o FMI, sem substituir dados já obtidos no Banco Mundial.
+ if(asOfYear<1960){
+  if(request===countryRequest){
+   if(code===iso&&asOfYear===year)lastCountryIndicators={};
+   $('countryInfo').innerHTML=countryDataMarkup(name,{},asOfYear)+'<p class="hint">A cobertura histórica comparável desta fonte começa, em geral, em 1960. Indicadores anteriores não serão inventados.</p>';
+   $('selectedHint').textContent='Dados históricos indisponíveis para a maior parte dos indicadores antes de 1960.';
+  }
+  return;
+ }
+ if(!Object.keys(values).length){
+  if(Object.keys(staleValues).length)values={...staleValues};
+  const ids=WORLD_INDICATORS.map(item=>item[1]).join(';');
+  const url='https://api.worldbank.org/v2/country/'+encodeURIComponent(code)+'/indicator/'+ids+'?format=json&date=1960:'+asOfYear+'&per_page=20000';
+  try{
+   const response=await fetch(url,{cache:'no-store',signal});
+   if(!response.ok)throw new Error('Banco Mundial HTTP '+response.status);
+   const payload=await response.json();
+   if(!Array.isArray(payload)||!Array.isArray(payload[1]))throw new Error('Resposta inválida do Banco Mundial');
+   const latest={};
+   payload[1].forEach(row=>{
+    if(!row||row.value===null||row.value===undefined||Number(row.date)>asOfYear)return;
+    const item=WORLD_INDICATORS.find(entry=>entry[1]===row.indicator?.id);
+    if(!item)return;
+    const previous=latest[item[0]];
+    if(!previous||Number(row.date)>Number(previous.year))latest[item[0]]={value:row.value,year:String(row.date),source:'Banco Mundial'};
+   });
+   if(Object.keys(latest).length)values={...values,...latest};
+   else if(!Object.keys(values).length)log('O Banco Mundial não publicou indicadores disponíveis para '+name+' até '+asOfYear+'.');
+  }catch(error){
+   if(error.name!=='AbortError')log('Falha ao consultar os indicadores de '+name+': '+error.message+'. '+(Object.keys(values).length?'Exibindo os últimos dados salvos.':'Tentando fontes complementares.'));
+  }
+ }
+ if(request!==countryRequest)return;
  try{await loadImfFallback(code,values,asOfYear,signal)}catch(e){}
  if(request!==countryRequest)return;
  if(!Object.keys(values).length){
   if(code===iso&&asOfYear===year)lastCountryIndicators={};
-  $('countryInfo').innerHTML='<b>'+name+'</b><br>Não encontramos indicadores publicados nas fontes consultadas agora. Isso não significa que os valores sejam zero.<br><small>Tente novamente mais tarde; nenhuma estimativa foi inventada.</small>';
+  $('countryInfo').innerHTML='<b>'+name+'</b><br>Não encontramos indicadores publicados nas fontes consultadas agora. Isso não significa que os valores sejam zero.<br><small>Confira a conexão e tente novamente. Nenhuma estimativa foi inventada.</small>';
+  $('selectedHint').textContent='Não foi possível obter indicadores neste momento.';
   log('Banco Mundial e FMI não retornaram indicadores disponíveis para '+name+'.');
   return;
  }
  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),values}))}catch(e){}
  if(code===iso&&asOfYear===year)lastCountryIndicators={...values};
  $('countryInfo').innerHTML=countryDataMarkup(name,values,asOfYear);
+ $('selectedHint').textContent='Indicadores carregados • referência mais recente disponível até '+asOfYear+'.';
  if(code===iso&&asOfYear===year){
   const pop=values.pop&&values.pop.value;
   const gdp=values.gdp&&values.gdp.value;
