@@ -268,6 +268,31 @@ function parseWorldIndicatorRows(rows){
  });
  return result;
 }
+async function loadCountryCatalog(){
+ try{
+  const response=await fetch('https://api.worldbank.org/v2/country?format=json&per_page=400');
+  if(!response.ok)throw new Error('Catálogo indisponível');
+  const payload=await response.json();
+  const rows=(payload&&payload[1]||[]).filter(item=>item.id&&item.region&&item.region.value!=='Aggregates');
+  if(!rows.length)throw new Error('Lista de países vazia');
+  const select=$('country');
+  const existing={};
+  Array.from(select.options).forEach(option=>existing[option.value]=option.textContent);
+  rows.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  select.innerHTML='';
+  rows.forEach(item=>{
+   const option=document.createElement('option');
+   option.value=item.id;
+   option.textContent=existing[item.id]||item.name;
+   select.appendChild(option);
+  });
+  select.value=rows.some(item=>item.id===iso)?iso:(rows[0]&&rows[0].id);
+  if(!campaign){iso=select.value;country=select.selectedOptions[0].textContent;targetIso=iso;targetCountry=country;$('selectedCountry').textContent=country}
+  $('campaignStatus').textContent=rows.length+' países/economias disponíveis para iniciar uma campanha.';
+ }catch(error){
+  log('Não foi possível carregar a lista mundial de países; a lista inicial permanece disponível.');
+ }
+}
 async function loadWorldIndicators(){
  if(worldIndicatorsReady)return worldIndicators;
  if(worldIndicatorsPromise)return worldIndicatorsPromise;
@@ -395,6 +420,8 @@ async function loadWorldCountries(){
 }
 window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(true),150));
 setTimeout(()=>map.invalidateSize(true),300);
+loadCountryCatalog();
+loadWorldIndicators().catch(()=>log('Dados globais indisponíveis no momento; será tentada uma consulta individual por país.'));
 loadWorldCountries().then(()=>{loadCountry('BRA','Brasil');renderDiplomacy()});
 refresh();renderManagement();renderDiplomacy();renderArmy();
 </script>
