@@ -30,9 +30,9 @@ const dom = new JSDOM(html, {
       const address = String(url);
       if (address.includes('/country?')) return { ok: true, json: async () => [null, countries] };
       const match = address.match(/indicator\/([^?]+)/);
-      const indicator = match ? decodeURIComponent(match[1]) : 'SP.POP.TOTL';
-      const value = values[indicator] ?? 1;
-      return { ok: true, json: async () => [null, [{ value, date: '2024', indicator: { id: indicator }, countryiso3code: 'BRA' }]] };
+      const indicators = match ? decodeURIComponent(match[1]).split(';') : ['SP.POP.TOTL'];
+      const rows = indicators.map(indicator => ({ value: values[indicator] ?? 1, date: '2024', indicator: { id: indicator }, countryiso3code: 'BRA' }));
+      return { ok: true, json: async () => [null, rows] };
     };
   }
 });
@@ -49,6 +49,7 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
   await wait(30);
   assert(d.getElementById('setupScreen').hidden === true, 'Nova campanha não iniciou.');
   assert(d.getElementById('campaignStatus').textContent.includes('Brasil'), 'País da campanha não foi selecionado.');
+  assert(d.getElementById('countryInfo').closest('#moduleWorkspace'), 'Painel de informações do país não está visível na visão geral.');
   d.getElementById('suggestAction').click();
   assert(d.getElementById('order').value.length > 20, 'Sugestão não foi inserida automaticamente na caixa de ordens.');
   assert(!d.getElementById('insertSuggestion'), 'Botão intermediário de inserir sugestão ainda existe.');
