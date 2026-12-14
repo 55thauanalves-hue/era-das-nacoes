@@ -162,13 +162,13 @@ button,select{border-radius:7px}
 .setup-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .setup-stats>div{background:#192a35;border:1px solid #354b59;border-radius:7px;padding:9px;min-width:0}
 .setup-stats b{display:block;color:#f1dfb7;font-size:14px;margin-top:4px;overflow-wrap:anywhere}
-.setup-start{border-radius:9px!important;min-height:54px}
-@media(max-width:650px){#setupScreen{padding:10px 8px;align-items:flex-start}.setup-grid{grid-template-columns:1fr;gap:10px}.setup-choices,.setup-country-card{padding:12px}.setup-country-heading h2{font-size:20px}.setup-start{margin-top:14px}}
+.saved-campaigns{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end;margin-top:16px;padding:12px;background:#0d1922;border:1px solid #3b5363;border-radius:10px}.saved-campaigns .setup-field{margin-top:0}.saved-campaigns select{min-height:45px}.saved-campaigns button{min-height:45px;border-radius:8px;background:#263b49;border:1px solid #617786}.saved-campaigns button:disabled{opacity:.45;cursor:not-allowed}.setup-start{border-radius:9px!important;min-height:54px}
+@media(max-width:650px){#setupScreen{padding:10px 8px;align-items:flex-start}.setup-grid{grid-template-columns:1fr;gap:10px}.setup-choices,.setup-country-card{padding:12px}.setup-country-heading h2{font-size:20px}.saved-campaigns{grid-template-columns:1fr}.setup-start{margin-top:14px}}
 
 </style>
 </head>
 <body>
-<section id="setupScreen" aria-label="Nova campanha"><div class="setup-card"><div class="setup-kicker">ERA DAS NAÇÕES • GRANDE ESTRATÉGIA</div><h1>Nova campanha</h1><p>Escolha uma nação e defina o ano em que a história começará.</p><div class="setup-grid"><div class="setup-choices"><label class="setup-field" for="setupCountry">NAÇÃO JOGÁVEL</label><select id="setupCountry"><option value="BRA">Brasil</option><option value="USA">Estados Unidos</option><option value="CHN">China</option><option value="RUS">Rússia</option><option value="IND">Índia</option><option value="GBR">Reino Unido</option><option value="FRA">França</option><option value="DEU">Alemanha</option><option value="JPN">Japão</option></select><label class="setup-field" for="setupYear">ANO DE INÍCIO</label><div class="year-control"><button type="button" id="yearDown" aria-label="Diminuir ano">−</button><input id="setupYear" type="number" min="1000" max="2100" step="1" value="2026" inputmode="numeric"><button type="button" id="yearUp" aria-label="Aumentar ano">+</button></div><p class="setup-note">Você pode escolher qualquer ano entre 1000 e 2100.</p></div><div class="setup-country-card" id="setupCountryCard"><div class="setup-country-heading"><span id="setupFlag">🌐</span><div><small>NAÇÃO SELECIONADA</small><h2 id="setupCountryName">Brasil</h2></div></div><div class="setup-country-meta" id="setupCountryMeta">Carregando informações do país...</div><div class="setup-stats" id="setupCountryStats"><div><small>População</small><b>—</b></div><div><small>PIB nominal</small><b>—</b></div><div><small>PIB per capita</small><b>—</b></div><div><small>Expectativa de vida</small><b>—</b></div></div><p class="setup-note" id="setupDataNote">Indicadores oficiais mais recentes disponíveis. O ano de referência pode ser diferente do ano da campanha.</p></div></div><button class="gold setup-start" id="beginCampaign">COMEÇAR CAMPANHA</button><p class="setup-note">Suas campanhas ficam salvas neste navegador. Cada combinação de país e ano cria uma campanha separada.</p></div></section>
+<section id="setupScreen" aria-label="Nova campanha"><div class="setup-card"><div class="setup-kicker">ERA DAS NAÇÕES • GRANDE ESTRATÉGIA</div><h1>Nova campanha</h1><p>Escolha uma nação e defina o ano em que a história começará.</p><div class="setup-grid"><div class="setup-choices"><label class="setup-field" for="setupCountry">NAÇÃO JOGÁVEL</label><select id="setupCountry"><option value="BRA">Brasil</option><option value="USA">Estados Unidos</option><option value="CHN">China</option><option value="RUS">Rússia</option><option value="IND">Índia</option><option value="GBR">Reino Unido</option><option value="FRA">França</option><option value="DEU">Alemanha</option><option value="JPN">Japão</option></select><label class="setup-field" for="setupYear">ANO DE INÍCIO</label><div class="year-control"><button type="button" id="yearDown" aria-label="Diminuir ano">−</button><input id="setupYear" type="number" min="1000" max="2100" step="1" value="2026" inputmode="numeric"><button type="button" id="yearUp" aria-label="Aumentar ano">+</button></div><p class="setup-note">Você pode escolher qualquer ano entre 1000 e 2100.</p></div><div class="setup-country-card" id="setupCountryCard"><div class="setup-country-heading"><span id="setupFlag">🌐</span><div><small>NAÇÃO SELECIONADA</small><h2 id="setupCountryName">Brasil</h2></div></div><div class="setup-country-meta" id="setupCountryMeta">Carregando informações do país...</div><div class="setup-stats" id="setupCountryStats"><div><small>População</small><b>—</b></div><div><small>PIB nominal</small><b>—</b></div><div><small>PIB per capita</small><b>—</b></div><div><small>Expectativa de vida</small><b>—</b></div></div><p class="setup-note" id="setupDataNote">Indicadores oficiais mais recentes disponíveis. O ano de referência pode ser diferente do ano da campanha.</p></div></div><div class="saved-campaigns"><div><label class="setup-field" for="savedCampaignSelect">CAMPANHAS SALVAS NESTE NAVEGADOR</label><select id="savedCampaignSelect"><option value="">Nenhuma campanha salva encontrada</option></select></div><button type="button" id="resumeCampaignButton" disabled>Continuar campanha</button></div><button class="gold setup-start" id="beginCampaign">COMEÇAR NOVA CAMPANHA</button><p class="setup-note">Suas campanhas ficam salvas neste navegador. Cada combinação de país e ano cria uma campanha separada.</p></div></section>
 <header class="top">
  <div class="brand">🌍 ERA DAS NAÇÕES<small>GRANDE ESTRATÉGIA • SIMULADOR GEOPOLÍTICO</small></div>
  <nav class="topnav"><button data-area="overview">Visão geral</button><button data-area="government">Governo</button><button data-area="economy">Economia</button><button data-area="society">Sociedade</button><button data-area="diplomacy">Diplomacia</button><button data-area="military">Militar</button><button data-area="technology">Tecnologia</button></nav>
@@ -218,7 +218,7 @@ button,select{border-radius:7px}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'"></script>
 <script>
 const $=id=>document.getElementById(id);
-let country='Brasil',iso='BRA',targetCountry='Brasil',targetIso='BRA',year=2026,campaignStartYear=2026,campaignId='',month=1,treasury=100,stability=72,technology=35,timer=null,campaign=false;
+let country='Brasil',iso='BRA',targetCountry='Brasil',targetIso='BRA',year=2026,campaignStartYear=2026,campaignId='',activeSaveKey='',month=1,treasury=100,stability=72,technology=35,timer=null,campaign=false;
 const months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const WORLD_CRISIS_EVENTS=[{"id":"ww1","year":1914,"month":7,"title":"Primeira Guerra Mundial","detail":"A crise europeia transforma-se em guerra de escala mundial; comércio, segurança e diplomacia são pressionados.","stability":-5,"growth":-1.8,"inflation":1.2,"treasury":-3},{"id":"great-depression","year":1929,"month":10,"title":"Grande Depressão","detail":"Colapso financeiro iniciado nos Estados Unidos espalha recessão, desemprego e contração do comércio internacional.","stability":-4,"growth":-3.5,"inflation":-0.8,"treasury":-5},{"id":"ww2","year":1939,"month":9,"title":"Segunda Guerra Mundial","detail":"A guerra na Europa desorganiza o comércio e amplia os riscos de segurança internacional.","stability":-6,"growth":-2.2,"inflation":1.5,"treasury":-4},{"id":"cold-war","year":1947,"month":3,"title":"Escalada da Guerra Fria","detail":"A rivalidade entre blocos aumenta gastos de defesa, tensões diplomáticas e disputas tecnológicas.","stability":-2,"growth":-0.3,"inflation":0.3,"treasury":-2},{"id":"oil-1973","year":1973,"month":10,"title":"Choque do petróleo de 1973","detail":"O embargo e a alta do petróleo provocam inflação e desaceleração em economias dependentes de energia importada.","stability":-2,"growth":-1.5,"inflation":2.4,"treasury":-2},{"id":"iran-1979","year":1979,"month":2,"title":"Crise do petróleo de 1979","detail":"A Revolução Iraniana e a instabilidade regional provocam novo choque de oferta no mercado de energia.","stability":-1,"growth":-1,"inflation":1.5,"treasury":-1},{"id":"chernobyl","year":1986,"month":4,"title":"Acidente de Chernobyl","detail":"O desastre nuclear gera impactos ambientais, sanitários, econômicos e políticos de longo prazo.","stability":-1,"growth":-0.4,"inflation":0.2,"treasury":-1},{"id":"gulf-war","year":1990,"month":8,"title":"Crise do Golfo","detail":"A invasão do Kuwait e a crise no Golfo Pérsico elevam a incerteza geopolítica e os preços de energia.","stability":-2,"growth":-0.8,"inflation":0.9,"treasury":-1},{"id":"ussr-collapse","year":1991,"month":12,"title":"Dissolução da União Soviética","detail":"O fim da URSS reorganiza a ordem internacional e provoca transições políticas e econômicas profundas.","stability":-2,"growth":-0.7,"inflation":0.4,"treasury":-1},{"id":"dotcom","year":2000,"month":3,"title":"Estouro da bolha pontocom","detail":"A correção dos mercados de tecnologia reduz investimentos e pressiona bolsas e empresas inovadoras.","stability":-1,"growth":-0.7,"inflation":0,"treasury":-1},{"id":"911","year":2001,"month":9,"title":"Atentados de 11 de setembro","detail":"Os ataques nos Estados Unidos alteram políticas de segurança e relações internacionais.","stability":-2,"growth":-0.5,"inflation":0.2,"treasury":-1},{"id":"financial-2008","year":2008,"month":9,"title":"Crise financeira global de 2008","detail":"A crise bancária e de crédito se espalha internacionalmente, reduzindo atividade, comércio e confiança.","stability":-4,"growth":-2.8,"inflation":-0.5,"treasury":-4},{"id":"arab-spring","year":2011,"month":1,"title":"Primavera Árabe","detail":"Protestos e mudanças políticas em vários países do Norte da África e Oriente Médio elevam a instabilidade regional.","stability":-2,"growth":-0.6,"inflation":0.3,"treasury":-1},{"id":"crimea","year":2014,"month":2,"title":"Crise da Crimeia","detail":"A anexação da Crimeia pela Rússia e a reação internacional ampliam tensões entre Rússia e países ocidentais.","stability":-1,"growth":-0.4,"inflation":0.2,"treasury":-1},{"id":"covid","year":2020,"month":3,"title":"Pandemia de COVID-19","detail":"A emergência sanitária global interrompe cadeias produtivas, mobilidade e serviços, exigindo resposta de saúde pública.","stability":-5,"growth":-3.2,"inflation":0.4,"treasury":-4},{"id":"ukraine","year":2022,"month":2,"title":"Guerra em larga escala na Ucrânia","detail":"A invasão russa em larga escala amplia tensões de segurança, sanções e volatilidade nos mercados de energia e alimentos.","stability":-3,"growth":-1.2,"inflation":1.3,"treasury":-2}];
 function processWorldCrises(){
@@ -251,9 +251,9 @@ const areas={
  military:['Defesa nacional','Organize as forças armadas, a logística, a proteção territorial e a indústria de defesa.'],
  technology:['Ciência e tecnologia','Invista em universidades, pesquisa, energia, inovação, infraestrutura digital e desenvolvimento tecnológico.']
 };
-function log(message){const p=document.createElement('p');p.textContent='• '+message;$('log').prepend(p)}
+function log(message){const p=document.createElement('p');p.textContent='• '+message;$('log').prepend(p);while($('log').children.length>150)$('log').lastElementChild.remove()}
 function updateDate(){const s='1 de '+months[month-1]+' de '+year;$('date').textContent=months[month-1].slice(0,3)+' '+year;$('dateSide').textContent=s}
-function refresh(){ $('treasury').textContent='R$ '+treasury+' bi';$('stability').textContent=stability+'%';$('technology').textContent=technology+'/100';updateDate()}
+function refresh(){ $('treasury').textContent='R$ '+Number(treasury).toLocaleString('pt-BR',{maximumFractionDigits:1})+' bi'+(treasury<0?' • déficit':'');$('stability').textContent=stability+'%';$('technology').textContent=technology+'/100';updateDate()}
 const modulePanels={};
 function collectModulePanels(){
  const right=document.querySelector('.right');
@@ -278,6 +278,7 @@ function setArea(key){
  workspace.replaceChildren();
  (modulePanels[key]||[]).forEach(panel=>workspace.appendChild(panel));
  const isOverview=key==='overview';
+ const crisisPanel=$('crisisPanel');if(crisisPanel)crisisPanel.hidden=!isOverview;
  document.querySelector('.maphead').hidden=!isOverview;
  document.querySelector('.mapwrap').hidden=!isOverview;
  document.querySelector('.orderbox').hidden=!isOverview;
@@ -290,17 +291,19 @@ collectModulePanels();
 document.querySelectorAll('[data-area]').forEach(b=>b.addEventListener('click',()=>setArea(b.dataset.area)));
 function startCampaign(){
  country=$('country').selectedOptions[0].textContent;iso=$('country').value;year=+$('scenario').value;campaignStartYear=year;
- campaignId=Date.now().toString(36)+Math.random().toString(36).slice(2,7);month=1;treasury=100;stability=72;technology=35;
+ campaignId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);activeSaveKey='';month=1;treasury=100;stability=72;technology=35;
+ Object.keys(gameState).forEach(key=>delete gameState[key]);
  Object.assign(gameState,{industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,agriculture:0,energy:0,housing:0,culture:0,security:0,environment:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{},triggeredCrises:WORLD_CRISIS_EVENTS.filter(event=>event.year<year).map(event=>event.id)});
  campaign=true;$('setupScreen').hidden=true;$('scenario').disabled=true;$('campaignStatus').textContent='Nova campanha: '+country+' • '+year+'.';$('selectedCountry').textContent=country;$('country').disabled=true;targetCountry=country;targetIso=iso;
- refresh();renderManagement();loadCountry(iso,country,year);renderWorldCrises();processWorldCrises();log('Nova campanha iniciada: '+country+', ano '+year+'. Um salvamento independente foi criado.');saveGame();
+ $('log').replaceChildren();currentSuggestion=null;suggestionChoices=[];$('suggestionPanel').hidden=true;$('insertSuggestion').disabled=true;
+ refresh();renderManagement();renderArmy();renderDiplomacy();loadCountry(iso,country,year);renderWorldCrises();processWorldCrises();log('Nova campanha iniciada: '+country+', ano '+year+'. O salvamento é independente das demais campanhas.');saveGame();refreshSavedCampaignList();
 }
-$('takeControl').onclick=startCampaign;
+$('takeControl').onclick=startCampaign;$('takeControl').onclick=startCampaign;
 function showCampaignSetup(){
  if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}
  $('setupCountry').value=iso;
  $('setupYear').value=String(campaign?campaignStartYear:year);
- renderSetupCountryPreview();
+ refreshSavedCampaignList();renderSetupCountryPreview();
  $('setupScreen').hidden=false;
 }
 $('newCampaignButton').onclick=showCampaignSetup;
@@ -370,7 +373,54 @@ function nextMonth(){
 $('nextMonth').onclick=nextMonth;
 $('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}else{timer=setInterval(nextMonth,5000);$('auto').textContent='Automático: sim'}};
 const gameState={industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,agriculture:0,energy:0,housing:0,culture:0,security:0,environment:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{},triggeredCrises:[]};
-function saveGame(){try{localStorage.setItem('eraNation_campaign_'+iso+'_'+campaignStartYear+'_'+campaignId,JSON.stringify({country,iso,year,month,campaignStartYear,campaignId,treasury,stability,technology,gameState}))}catch(e){$('feedback').textContent='Aviso: não foi possível salvar. O armazenamento do navegador pode estar cheio ou bloqueado.';}}
+function campaignStorageKey(){return 'eraNation_campaign_'+iso+'_'+campaignStartYear+'_'+campaignId}
+function saveGame(){
+ if(!campaign||!iso||!campaignId)return false;
+ try{
+  activeSaveKey=activeSaveKey||campaignStorageKey();
+  localStorage.setItem(activeSaveKey,JSON.stringify({version:2,savedAt:Date.now(),country,iso,year,month,campaignStartYear,campaignId,treasury,stability,technology,gameState}));
+  return true;
+ }catch(e){$('feedback').textContent='Não foi possível salvar esta campanha. O armazenamento do navegador pode estar cheio ou bloqueado.';return false}
+}
+function getSavedCampaigns(){
+ const entries=[];
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);if(!key||!key.startsWith('eraNation_campaign_'))continue;
+   try{const data=JSON.parse(localStorage.getItem(key)||'null');if(!data||typeof data!=='object'||!data.iso||!Number.isFinite(Number(data.campaignStartYear??data.year)))continue;entries.push({key,data,savedAt:Number(data.savedAt)||0})}catch(e){}
+  }
+ }catch(e){}
+ return entries.sort((a,b)=>b.savedAt-a.savedAt);
+}
+function refreshSavedCampaignList(){
+ const select=$('savedCampaignSelect'),button=$('resumeCampaignButton');if(!select||!button)return;
+ const entries=getSavedCampaigns(),previous=select.value;select.replaceChildren();
+ if(!entries.length){const option=document.createElement('option');option.value='';option.textContent='Nenhuma campanha salva encontrada';select.append(option);button.disabled=true;return}
+ entries.forEach(entry=>{const d=entry.data,option=document.createElement('option');option.value=entry.key;const saved=d.savedAt?new Date(d.savedAt).toLocaleDateString('pt-BR'):'salvamento antigo';option.textContent=(d.country||d.iso)+' • '+(d.campaignStartYear??d.year)+' • ano atual '+(d.year??'?')+' • '+saved;select.append(option)});
+ if(entries.some(entry=>entry.key===previous))select.value=previous;button.disabled=false;
+}
+function loadSavedCampaign(){
+ const key=$('savedCampaignSelect').value;if(!key)return;
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||'null');if(!data||typeof data!=='object'||!data.iso)throw new Error('Salvamento inválido');
+  if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}
+  iso=String(data.iso);country=String(data.country||iso);campaignStartYear=Number(data.campaignStartYear??data.year);year=Number.isInteger(Number(data.year))?Number(data.year):campaignStartYear;
+  month=Number.isInteger(Number(data.month))&&Number(data.month)>=1&&Number(data.month)<=12?Number(data.month):1;
+  campaignId=String(data.campaignId||('recuperado-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)));
+  activeSaveKey=data.campaignId?key:campaignStorageKey();treasury=Number.isFinite(Number(data.treasury))?Number(data.treasury):100;
+  stability=Number.isFinite(Number(data.stability))?Math.max(0,Math.min(100,Number(data.stability))):72;technology=Number.isFinite(Number(data.technology))?Math.max(0,Math.min(100,Number(data.technology))):35;
+  Object.keys(gameState).forEach(k=>delete gameState[k]);Object.assign(gameState,sanitizeCampaignState(data.gameState));
+  campaign=true;$('setupScreen').hidden=true;$('country').value=iso;$('country').disabled=true;
+  let option=Array.from($('scenario').options).find(item=>Number(item.value)===year);if(!option){option=document.createElement('option');option.value=String(year);option.textContent=String(year);$('scenario').append(option)}
+  $('scenario').value=String(year);$('scenario').disabled=true;targetCountry=country;targetIso=iso;
+  $('selectedCountry').textContent=country;$('campaignStatus').textContent='Campanha retomada: '+country+' • '+year+'.';
+  $('log').replaceChildren();refresh();renderManagement();renderArmy();renderDiplomacy();loadCountry(iso,country,year);renderWorldCrises();setArea('overview');
+  log('Campanha retomada: '+country+', '+month+'/'+year+'. O progresso anterior foi restaurado.');
+  if(key!==activeSaveKey&&saveGame()){try{localStorage.removeItem(key)}catch(e){}}
+  refreshSavedCampaignList();
+ }catch(e){$('feedback').textContent='Não foi possível abrir este salvamento. Ele foi mantido sem alterações.';log('Falha ao carregar campanha salva: '+e.message)}
+}
+$('resumeCampaignButton').onclick=loadSavedCampaign;
 function sanitizeCampaignState(saved){
  const defaults={industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,agriculture:0,energy:0,housing:0,culture:0,security:0,environment:0,economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,divisions:10,manpower:500,readiness:75};
  const data=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
@@ -391,22 +441,7 @@ function sanitizeCampaignState(saved){
  data.divisions=Math.max(0,Math.floor(data.divisions));data.manpower=Math.max(0,Math.floor(data.manpower));
  return data;
 }
-function loadGame(){try{
- const current=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso+'_'+campaignStartYear)||'null');
- const legacy=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso)||'null');
- const v=current||(legacy&&legacy.year===campaignStartYear?legacy:null);
- if(v){
-  country=typeof v.country==='string'?v.country:country;
-  year=Number.isInteger(Number(v.year))?Number(v.year):year;
-  month=Number.isInteger(Number(v.month))&&Number(v.month)>=1&&Number(v.month)<=12?Number(v.month):1;
-  treasury=Number.isFinite(Number(v.treasury))?Math.max(0,Number(v.treasury)):100;
-  stability=Number.isFinite(Number(v.stability))?Math.max(0,Math.min(100,Number(v.stability))):72;
-  technology=Number.isFinite(Number(v.technology))?Math.max(0,Math.min(100,Number(v.technology))):35;
-  Object.assign(gameState,sanitizeCampaignState(v.gameState));
-  $('scenario').value=String(year);refresh();renderManagement();
- }
- }catch(e){log('O salvamento estava danificado ou incompatível. A campanha foi iniciada com valores seguros; o arquivo salvo anterior não foi apagado.')}
-}
+function loadGame(){refreshSavedCampaignList();}
 function contains(t,words){return words.some(w=>t.includes(w))}
 function normalizeOrder(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9%]+/g,' ').trim().replace(/\s+/g,' ')}
 function phrasePresent(text,phrase){const escaped=phrase.trim().split(/\s+/).join('\\s+');return new RegExp('(^|\\s)'+escaped+'($|\\s)').test(text)}
@@ -521,16 +556,16 @@ function renderDiplomacy(){
  const war=gameState.wars.includes(targetIso);
  const relation=gameState.relations[targetIso]??0;
  $('diplomacyReport').textContent=targetIso===iso?'Seu governo está selecionado. Escolha outro país no mapa.':targetCountry+' • Relação: '+relation+'/100 • '+(war?'Em guerra':partner?'Parceiro comercial':'Sem acordo ativo')+'. Comércio gera R$ 2 bi mensais; guerras custam R$ 3 bi por mês. '+(war?'Progresso militar simulado: '+(gameState.warProgress[targetIso]||0)+'%.':'')+(relation<=-50?' Relações hostis dificultam novos acordos.':'');
- $('relationButton').disabled=!campaign||!validTarget||targetIso===iso||war||relation>=100;
+ $('relationButton').disabled=!campaign||!validTarget||targetIso===iso||war||relation>=100||treasury<3;
  $('tradeButton').disabled=!campaign||!validTarget||targetIso===iso||partner||war||relation<=-50;
  $('warButton').disabled=!campaign||!validTarget||targetIso===iso||war;
  $('peaceButton').disabled=!campaign||!validTarget||!war;
  updateMapStyles();
 }
-$('relationButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso)||treasury<3)return;treasury-=3;gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??0)+15);log('Missão diplomática enviada a '+targetCountry+'. Relações melhoraram em 15 pontos; custo R$ 3 bi.');refresh();renderDiplomacy();saveGame()};
+$('relationButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso))return;if(treasury<3){$('feedback').textContent='Tesouro insuficiente: a missão diplomática custa 3 bi.';return}treasury-=3;gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??0)+15);log('Missão diplomática enviada a '+targetCountry+'. Relações melhoraram em 15 pontos; custo R$ 3 bi.');refresh();renderDiplomacy();saveGame()};
 $('tradeButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.tradePartners.includes(targetIso)||gameState.wars.includes(targetIso)||(gameState.relations[targetIso]??0)<=-50)return;gameState.tradePartners.push(targetIso);gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??20)+15);log('Acordo comercial firmado com '+targetCountry+'. Receita mensal simulada +R$ 2 bi.');renderDiplomacy();saveGame()};
 $('warButton').onclick=()=>{if(!campaign||targetIso===iso||gameState.wars.includes(targetIso))return;gameState.tradePartners=gameState.tradePartners.filter(x=>x!==targetIso);gameState.wars.push(targetIso);gameState.warProgress[targetIso]=0;gameState.relations[targetIso]=Math.max(-100,(gameState.relations[targetIso]??0)-50);stability=Math.max(0,stability-8);log('Guerra declarada contra '+targetCountry+'. O conflito aumenta despesas em R$ 3 bi mensais e reduz a estabilidade.');refresh();renderDiplomacy();renderManagement();saveGame()};
-$('peaceButton').onclick=()=>{if(!campaign||!gameState.wars.includes(targetIso))return;gameState.wars=gameState.wars.filter(x=>x!==targetIso);delete gameState.warProgress[targetIso];gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??-50)+20);stability=Math.min(100,stability+3);log('Acordo de paz firmado com '+targetCountry+'.');refresh();renderDiplomacy();saveGame()};
+$('peaceButton').onclick=()=>{if(!campaign||!gameState.wars.includes(targetIso))return;gameState.wars=gameState.wars.filter(x=>x!==targetIso);delete gameState.warProgress[targetIso];gameState.relations[targetIso]=Math.min(100,(gameState.relations[targetIso]??-50)+20);stability=Math.min(100,stability+3);log('Acordo de paz firmado com '+targetCountry+'.');refresh();renderManagement();renderDiplomacy();saveGame()};
 function renderManagement(){
  const ids={mIndustry:'industry',mInfrastructure:'infrastructure',mEducation:'education',mHealth:'health',mEmployment:'employment',mSupport:'publicSupport',mMilitary:'military',mScience:'science',mAgriculture:'agriculture',mEnergy:'energy',mHousing:'housing',mCulture:'culture',mSecurity:'security',mEnvironment:'environment'};
  Object.entries(ids).forEach(([id,key])=>{const el=$(id);if(el)el.textContent=gameState[key]||0});
@@ -809,9 +844,12 @@ async function loadWorldCountries(){
  log('Falha ao carregar o mapa político: '+(lastError?.message||'fonte indisponível')+'. O mapa-base ainda pode aparecer.');
 }
 window.addEventListener('resize',()=>{if(map)setTimeout(()=>map.invalidateSize(true),150)});
+window.addEventListener('pagehide',()=>{if(campaign)saveGame()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&campaign)saveGame()});
 if(map)setTimeout(()=>map.invalidateSize(true),300);
 loadCountryCatalog();
 $('setupCountry').value='BRA';
+loadGame();
 loadWorldCountries().then(()=>{loadCountry('BRA','Brasil');renderDiplomacy()});
 setArea('overview');
 refresh();renderManagement();renderDiplomacy();renderArmy();
