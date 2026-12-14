@@ -19,3 +19,7 @@ jobs:
           node-version: 20
       - name: Validar JavaScript e estrutura da interface
         run: node scripts/check-game.cjs
+      - name: Instalar DOM de teste
+        run: npm install --no-save jsdom@26
+      - name: Testar fluxos principais da campanha
+        run: node scripts/smoke-game.cjs
