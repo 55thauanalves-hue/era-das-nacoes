@@ -171,7 +171,7 @@ button,select{border-radius:7px}
 <section id="setupScreen" aria-label="Nova campanha"><div class="setup-card"><div class="setup-kicker">ERA DAS NAÇÕES • GRANDE ESTRATÉGIA</div><h1>Nova campanha</h1><p>Escolha uma nação e defina o ano em que a história começará.</p><div class="setup-grid"><div class="setup-choices"><label class="setup-field" for="setupCountry">NAÇÃO JOGÁVEL</label><select id="setupCountry"><option value="BRA">Brasil</option><option value="USA">Estados Unidos</option><option value="CHN">China</option><option value="RUS">Rússia</option><option value="IND">Índia</option><option value="GBR">Reino Unido</option><option value="FRA">França</option><option value="DEU">Alemanha</option><option value="JPN">Japão</option></select><label class="setup-field" for="setupYear">ANO DE INÍCIO</label><div class="year-control"><button type="button" id="yearDown" aria-label="Diminuir ano">−</button><input id="setupYear" type="number" min="1000" max="2100" step="1" value="2026" inputmode="numeric"><button type="button" id="yearUp" aria-label="Aumentar ano">+</button></div><p class="setup-note">Você pode escolher qualquer ano entre 1000 e 2100.</p></div><div class="setup-country-card" id="setupCountryCard"><div class="setup-country-heading"><span id="setupFlag">🌐</span><div><small>NAÇÃO SELECIONADA</small><h2 id="setupCountryName">Brasil</h2></div></div><div class="setup-country-meta" id="setupCountryMeta">Carregando informações do país...</div><div class="setup-stats" id="setupCountryStats"><div><small>População</small><b>—</b></div><div><small>PIB nominal</small><b>—</b></div><div><small>PIB per capita</small><b>—</b></div><div><small>Expectativa de vida</small><b>—</b></div></div><p class="setup-note" id="setupDataNote">Indicadores oficiais mais recentes disponíveis. O ano de referência pode ser diferente do ano da campanha.</p></div></div><button class="gold setup-start" id="beginCampaign">COMEÇAR CAMPANHA</button><p class="setup-note">Suas campanhas ficam salvas neste navegador. Cada combinação de país e ano cria uma campanha separada.</p></div></section>
 <header class="top">
  <div class="brand">🌍 ERA DAS NAÇÕES<small>GRANDE ESTRATÉGIA • SIMULADOR GEOPOLÍTICO</small></div>
- <nav class="topnav"><button data-area="government">Governo</button><button data-area="economy">Economia</button><button data-area="society">Sociedade</button><button data-area="diplomacy">Diplomacia</button><button data-area="military">Militar</button><button data-area="technology">Tecnologia</button></nav>
+ <nav class="topnav"><button data-area="overview">Visão geral</button><button data-area="government">Governo</button><button data-area="economy">Economia</button><button data-area="society">Sociedade</button><button data-area="diplomacy">Diplomacia</button><button data-area="military">Militar</button><button data-area="technology">Tecnologia</button></nav>
  <div class="topinfo"><span id="date">1 jan 2026</span><button id="newCampaignButton" type="button">Nova campanha</button><select id="scenario" aria-label="Cenário"><option value="2026">2026</option><option value="2000">2000</option><option value="1991">1991</option><option value="1960">1960</option><option value="1945">1945</option><option value="1939">1939</option><option value="1914">1914</option><option value="1815">1815</option><option value="1800">1800</option></select></div>
 </header>
 <main class="layout">
@@ -180,7 +180,7 @@ button,select{border-radius:7px}
   <section class="panel"><h2>Indicadores nacionais</h2><div class="statgrid">
    <div class="stat"><span>Tesouro</span><b id="treasury">R$ 100 bi</b></div><div class="stat"><span>PIB</span><b id="gdp">—</b></div><div class="stat"><span>População</span><b id="population">—</b></div><div class="stat"><span>Estabilidade</span><b id="stability">72%</b></div><div class="stat"><span>Inflação</span><b id="inflation">—</b></div><div class="stat"><span>Tecnologia</span><b id="technology">35/100</b></div>
   </div><p class="hint">Os dados econômicos externos são obtidos das fontes indicadas no painel de informações. Tesouro, estabilidade e tecnologia são valores iniciais de simulação.</p></section>
-  <section class="panel"><h2>CENTRAL DE COMANDO</h2><div class="menu"><button data-area="government">🏛 Governo</button><button data-area="economy">🏭 Economia</button><button data-area="society">🎓 Sociedade</button><button data-area="diplomacy">🤝 Diplomacia</button><button data-area="military">⚔ Defesa</button><button data-area="technology">🔬 Pesquisa</button></div></section>
+  <section class="panel"><h2>CENTRAL DE COMANDO</h2><div class="menu"><button data-area="overview">🌐 Visão geral</button><button data-area="government">🏛 Governo</button><button data-area="economy">🏭 Economia</button><button data-area="society">🎓 Sociedade</button><button data-area="diplomacy">🤝 Diplomacia</button><button data-area="military">⚔ Defesa</button><button data-area="technology">🔬 Pesquisa</button></div></section>
   <section class="panel"><h2>Calendário</h2><p style="margin:0 0 8px">Data: <span id="dateSide">1 de janeiro de 2026</span></p><div class="calendar"><button class="gold" id="nextMonth">Avançar mês</button><button id="auto">Automático: não</button></div></section>
  </aside>
  <section class="center">
@@ -220,6 +220,7 @@ const $=id=>document.getElementById(id);
 let country='Brasil',iso='BRA',targetCountry='Brasil',targetIso='BRA',year=2026,campaignStartYear=2026,month=1,treasury=100,stability=72,technology=35,timer=null,campaign=false;
 const months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const areas={
+ overview:['Visão geral da campanha','Mapa estratégico mundial, país em foco e sala de decisões nacionais.'],
  government:['Governo e instituições','Administre o Estado, organize ministérios, proponha reformas e defina as prioridades nacionais.'],
  economy:['Economia e indústria','Planeje o orçamento, a política fiscal, o comércio, a agricultura, a indústria e as grandes obras.'],
  society:['Sociedade e serviços públicos','Desenvolva educação, saúde, habitação, saneamento, cultura e proteção social.'],
@@ -259,7 +260,7 @@ function setArea(key){
  document.querySelector('.orderbox').hidden=!isOverview;
  document.querySelector('.area-intro').hidden=false;
  document.querySelectorAll('[data-area]').forEach(b=>b.classList.toggle('active',b.dataset.area===key));
- if(isOverview)setTimeout(()=>map.invalidateSize(true),100);
+ if(isOverview&&map)setTimeout(()=>map.invalidateSize(true),100);
  window.scrollTo({top:0,behavior:'smooth'});
 }
 collectModulePanels();
@@ -318,7 +319,41 @@ $('nextMonth').onclick=nextMonth;
 $('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('auto').textContent='Automático: não'}else{timer=setInterval(nextMonth,5000);$('auto').textContent='Automático: sim'}};
 const gameState={industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,laws:[],projects:[],economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,tradePartners:[],wars:[],relations:{},divisions:10,manpower:500,readiness:75,warProgress:{}};
 function saveGame(){try{localStorage.setItem('eraNation_campaign_'+iso+'_'+campaignStartYear,JSON.stringify({country,iso,year,month,campaignStartYear,treasury,stability,technology,gameState}))}catch(e){$('feedback').textContent='Aviso: não foi possível salvar. O armazenamento do navegador pode estar cheio ou bloqueado.';}}
-function loadGame(){try{const current=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso+'_'+campaignStartYear)||'null');const legacy=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso)||'null');const v=current||(legacy&&legacy.year===campaignStartYear?legacy:null);if(v){country=v.country||country;year=v.year||year;campaignStartYear=v.campaignStartYear||campaignStartYear;month=v.month||1;treasury=v.treasury??100;stability=v.stability??72;technology=v.technology??35;Object.assign(gameState,v.gameState||{});gameState.divisions??=10;gameState.manpower??=500;gameState.readiness??=75;gameState.warProgress??={};$('scenario').value=String(year);refresh();renderManagement()}}catch(e){log('Não foi possível carregar o salvamento desta campanha.')}}
+function sanitizeCampaignState(saved){
+ const defaults={industry:0,infrastructure:0,education:0,health:0,military:0,diplomacy:0,science:0,employment:0,publicSupport:0,economicGrowth:2,inflation:4,research:'Nenhuma',researchProgress:0,taxRate:20,divisions:10,manpower:500,readiness:75};
+ const data=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
+ Object.keys(defaults).forEach(key=>{if(typeof data[key]!=='number'||!Number.isFinite(data[key]))data[key]=defaults[key]});
+ ['laws','projects','tradePartners','wars'].forEach(key=>{if(!Array.isArray(data[key]))data[key]=[]});
+ data.laws=data.laws.filter(item=>typeof item==='string').slice(-200);
+ data.tradePartners=[...new Set(data.tradePartners.filter(item=>typeof item==='string'))];
+ data.wars=[...new Set(data.wars.filter(item=>typeof item==='string'))];
+ data.projects=data.projects.filter(item=>item&&typeof item==='object').map(item=>({name:String(item.name||'Projeto nacional').slice(0,100),progress:Math.max(0,Math.min(100,Number(item.progress)||0)),speed:Math.max(1,Math.min(100,Number(item.speed)||5)),status:item.status==='Concluído'||Number(item.progress)>=100?'Concluído':'Em execução',cost:Math.max(0,Number(item.cost)||0),created:String(item.created||'Data não registrada')}));
+ if(!data.relations||typeof data.relations!=='object'||Array.isArray(data.relations))data.relations={};
+ if(!data.warProgress||typeof data.warProgress!=='object'||Array.isArray(data.warProgress))data.warProgress={};
+ data.warProgress=Object.fromEntries(Object.entries(data.warProgress).filter(([key,value])=>typeof key==='string'&&Number.isFinite(Number(value))).map(([key,value])=>[key,Math.max(0,Math.min(100,Number(value)))]));
+ data.research=String(data.research||'Nenhuma').slice(0,120);
+ data.taxRate=Math.max(0,Math.min(100,data.taxRate));
+ data.researchProgress=Math.max(0,Math.min(100,data.researchProgress));
+ data.readiness=Math.max(0,Math.min(100,data.readiness));
+ data.divisions=Math.max(0,Math.floor(data.divisions));data.manpower=Math.max(0,Math.floor(data.manpower));
+ return data;
+}
+function loadGame(){try{
+ const current=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso+'_'+campaignStartYear)||'null');
+ const legacy=JSON.parse(localStorage.getItem('eraNation_campaign_'+iso)||'null');
+ const v=current||(legacy&&legacy.year===campaignStartYear?legacy:null);
+ if(v){
+  country=typeof v.country==='string'?v.country:country;
+  year=Number.isInteger(Number(v.year))?Number(v.year):year;
+  month=Number.isInteger(Number(v.month))&&Number(v.month)>=1&&Number(v.month)<=12?Number(v.month):1;
+  treasury=Number.isFinite(Number(v.treasury))?Math.max(0,Number(v.treasury)):100;
+  stability=Number.isFinite(Number(v.stability))?Math.max(0,Math.min(100,Number(v.stability))):72;
+  technology=Number.isFinite(Number(v.technology))?Math.max(0,Math.min(100,Number(v.technology))):35;
+  Object.assign(gameState,sanitizeCampaignState(v.gameState));
+  $('scenario').value=String(year);refresh();renderManagement();
+ }
+ }catch(e){log('O salvamento estava danificado ou incompatível. A campanha foi iniciada com valores seguros; o arquivo salvo anterior não foi apagado.')}
+}
 function contains(t,words){return words.some(w=>t.includes(w))}
 function normalizeOrder(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9%]+/g,' ').trim().replace(/\s+/g,' ')}
 function phrasePresent(text,phrase){const escaped=phrase.trim().split(/\s+/).join('\\s+');return new RegExp('(^|\\s)'+escaped+'($|\\s)').test(text)}
@@ -345,7 +380,6 @@ function sendOrder(){
  const intentSummary=matched.length?'Intenções identificadas: '+matched.map(r=>r.name).join(', ')+'.':'Nenhuma intenção setorial reconhecida.';
  if(!matched.length){const negated=rules.some(r=>r.words.some(w=>phrasePresent(t,normalizeOrder(w))&&orderNegatesPhrase(t,normalizeOrder(w))));$('feedback').textContent=negated?'Conselho de Simulação: identifiquei uma expressão de negação ou cancelamento. Nenhuma ação foi executada. Reescreva a ordem afirmativamente se desejar iniciar o projeto.':'Conselho de Simulação: '+intentSummary+' Indique uma ação concreta e seu setor. Áreas reconhecidas: indústria, infraestrutura, educação, saúde, defesa, diplomacia, ciência, habitação, agricultura, emprego e reformas. Nenhum recurso foi gasto.';log('IA de simulação analisou a ordem: '+value);return}
  const total=matched.reduce((a,r)=>a+r.cost,0);
- if(matched.length>4){$('feedback').textContent='Plano dividido automaticamente: a ordem identificou '+matched.length+' setores. Envie até quatro áreas por vez para manter custos e efeitos claros. Nenhum recurso foi gasto.';return}
  if(treasury<total){$('feedback').textContent='Conselho de Simulação: '+intentSummary+' Plano recusado. Custo estimado R$ '+total+' bi; tesouro disponível R$ '+treasury+' bi. Divida a ordem em etapas. Nenhum recurso foi gasto.';log('Plano recusado por falta de orçamento: '+value);return}
  treasury-=total;
  matched.forEach(r=>{r.apply();gameState.projects.push({name:r.name,progress:0,speed:r.speed,status:'Em execução',cost:r.cost,created:months[month-1]+' de '+year});log(r.name+' aprovado. R$ '+r.cost+' bi comprometidos; prazo de execução simulado.')});
@@ -516,6 +550,9 @@ function countryDataMarkup(name,values,asOfYear=year){
  return '<b>'+name+'</b><div class="hint">Indicadores históricos disponíveis até '+asOfYear+'. O ano de referência aparece em cada indicador.</div>'+rows+'<small>Fontes: Banco Mundial (WDI) e Fundo Monetário Internacional (FMI/WEO). Ausência de dado não significa valor zero.</small>';
 }
 async function loadImfFallback(code,values,asOfYear=year){
+ const cacheKey='eraNation_imf_fallback_v1_'+code+'_'+asOfYear;
+ let cached={};try{const entry=JSON.parse(localStorage.getItem(cacheKey)||'null');if(entry&&entry.savedAt&&Date.now()-entry.savedAt<86400000&&entry.values)cached=entry.values}catch(e){}
+ Object.entries(cached).forEach(([key,item])=>{if(!values[key]&&item&&Number(item.year)<=asOfYear)values[key]=item});
  const indicators=[
   ['growth','NGDP_RPCH'],
   ['infl','PCPIPCH'],
@@ -542,6 +579,7 @@ async function loadImfFallback(code,values,asOfYear=year){
   const latest=points[0];
   values[key]={value:Number(latest.value),year:String(latest.year),source:'FMI/WEO'};
  }));
+ try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),values:Object.fromEntries(indicators.filter(([key])=>values[key]).map(([key])=>[key,values[key]]))}))}catch(e){}
 }
 async function loadCountry(code,name,asOfYear=year){
  const request=++countryRequest;
@@ -597,14 +635,12 @@ async function loadCountry(code,name,asOfYear=year){
  }
 }
 const countryLayers={};
-const map=L.map('map',{worldCopyJump:true, tap:true, preferCanvas:false}).setView([-12,-50],3);
-const mapStatus=L.control({position:'topright'});
-mapStatus.onAdd=()=>{const div=L.DomUtil.create('div','map-status');div.textContent='Carregando países...';div.style.cssText='background:#101a22eF;color:#f0dfb7;padding:7px 10px;border:1px solid #647986;border-radius:3px;font:12px system-ui;';return div};
-mapStatus.addTo(map);
+const map=typeof L!=='undefined'?L.map('map',{worldCopyJump:true,tap:true,preferCanvas:false}).setView([-12,-50],3):null;
+const mapStatus=map?L.control({position:'topright'}):null;
+if(mapStatus){mapStatus.onAdd=()=>{const div=L.DomUtil.create('div','map-status');div.textContent='Carregando países...';div.style.cssText='background:#101a22eF;color:#f0dfb7;padding:7px 10px;border:1px solid #647986;border-radius:3px;font:12px system-ui;';return div};mapStatus.addTo(map)}
 function setMapStatus(message){const el=document.querySelector('.map-status');if(el)el.textContent=message}
-function updateCountryLabels(){const el=$('map');if(el)el.classList.toggle('labels-hidden',map.getZoom()<3)}
-map.on('zoomend',updateCountryLabels);updateCountryLabels();
-map.setView([18,0],2);
+function updateCountryLabels(){const el=$('map');if(el&&map)el.classList.toggle('labels-hidden',map.getZoom()<3)}
+if(map){map.on('zoomend',updateCountryLabels);updateCountryLabels();map.setView([18,0],2)}else{$('map').textContent='O mapa não pôde ser carregado. Verifique sua conexão e recarregue a página.';$('map').style.cssText='display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#f0dfb7'}
 function selectMapCountry(name,code){
  targetCountry=name;
  targetIso=(code&&code!=='-99'&&code!=='ATA')?code:'';
@@ -619,6 +655,7 @@ function selectMapCountry(name,code){
  renderDiplomacy();updateMapStyles();
 }
 async function loadWorldCountries(){
+ if(!map){setMapStatus('Biblioteca do mapa indisponível');return}
  const sources=[
   'https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson',
   'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson'
@@ -652,11 +689,10 @@ async function loadWorldCountries(){
  setMapStatus('Fronteiras indisponíveis • confira a conexão e recarregue');
  log('Falha ao carregar o mapa político: '+(lastError?.message||'fonte indisponível')+'. O mapa-base ainda pode aparecer.');
 }
-window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(true),150));
-setTimeout(()=>map.invalidateSize(true),300);
+window.addEventListener('resize',()=>{if(map)setTimeout(()=>map.invalidateSize(true),150)});
+if(map)setTimeout(()=>map.invalidateSize(true),300);
 loadCountryCatalog();
 $('setupCountry').value='BRA';
-loadWorldIndicators().catch(()=>log('Dados globais indisponíveis no momento; será tentada uma consulta individual por país.'));
 loadWorldCountries().then(()=>{loadCountry('BRA','Brasil');renderDiplomacy()});
 setArea('overview');
 refresh();renderManagement();renderDiplomacy();renderArmy();
